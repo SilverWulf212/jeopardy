@@ -75,7 +75,7 @@ Root scripts also exist: `bun run dev` (starts both), `bun run dev:api`, `bun ru
 ## Tests
 
 ```bash
-# Unit tests (vitest) — 58 tests: judge 36, game 13, host key 9
+# Unit tests (vitest) — 94 tests: judge 60, hostLines 17, game 13, host key 4
 cd web && npm test -- run
 
 # Playwright e2e (start the app with ADMIN_TOKEN=test-admin, or use the live/new build)
@@ -83,7 +83,7 @@ E2E_URL=http://localhost:4174 npx playwright test
 # default E2E_URL is http://localhost:5173; E2E_ADMIN_TOKEN overrides the default test-admin
 ```
 
-Suite covers setup/film/search, clue flow, steals, Daily Double, Final, Manage auth, cache headers, mobile overflow, Host Answer Key (QR + PIN + 320px), Auto Host (solo, versus buzz/steal, Daily Double, Final/tie) and voice-status degradation.
+47 Playwright e2e tests in 6 specs (`smoke`, `voice`, `api`, `fullgame`, `manage`, `a11y`): setup/film/search, clue flow, steals, Daily Double, Final, Manage CRUD/builder/auth, cache headers, mobile overflow, Host Answer Key (QR + PIN + 320px + fail-closed), Auto Host (solo, versus buzz/steal, Daily Double, private sequential Final/tie, full synthetic two-player game start-to-finish), voice path (mocked TTS/mic/skip-cancel), API edge cases and accessibility. GitHub Actions runs unit + e2e on every push/PR (`.github/workflows/ci.yml`).
 
 ## How Auto Host works
 
@@ -93,8 +93,8 @@ Pick **Auto host** in Setup, choose 1 player (solo) or 2–4 players, then Start
 2. **Read aloud** — the clue is spoken via Kokoro TTS when voice is available and enabled, otherwise shown as a timed caption. `Skip reading` jumps ahead; `Esc` does not close the modal (the auto host owns the flow).
 3. **Buzz** — versus only: first buzzer key (or on-screen button) wins; solo goes straight to the answer box.
 4. **Answer** — 20-second countdown. Type an answer, or hold the mic button to speak (shown when the voice host is available; Parakeet STT). Enter/Submit sends it.
-5. **Judge** — `judgeAnswer()` decides correct/incorrect, then a 1.7 s result card with a random host line from `hostLines.ts` plays.
-6. **Score / steal** — correct adds the value; wrong subtracts it and locks that player out, then the remaining players buzz to steal (wrong answers keep the lockout). If everyone is locked out, the clue ends and reveals the answer. Daily Double: lowest-score player starts (switchable), wager 0..max(score, round max), only that player answers, no steal. Final: each player enters a wager, the clue is spoken, each player answers via the same box, and the winner screen crowns a champion (ties declared).
+5. **Judge** — `judgeAnswer()` decides correct/incorrect, then a result card with a random host line from `hostLines.ts` plays: answer-bearing verdicts hold 4.5 s, steal hand-offs 1.7 s.
+6. **Score / steal** — correct adds the value; wrong subtracts it and locks that player out, then the remaining players buzz to steal (wrong answers keep the lockout). If everyone is locked out, the clue ends and reveals the answer. Daily Double: lowest-score player starts (switchable), wager 0..max(score, round max), only that player answers, no steal. Final: each player enters a wager, the clue is spoken, players answer privately one at a time (masked input; verdicts stay hidden until everyone locks in), then the winner screen crowns a champion (ties declared).
 
 ### Judge (`web/src/lib/judge.ts`)
 

@@ -528,17 +528,3 @@ test("auto host: Final Jeopardy answers are judged and a tie can be crowned", as
   await expect(page.getByRole("heading", { name: "IT'S A TIE!" })).toBeVisible();
   await expect(page.getByText("Player 1 & Player 3")).toBeVisible();
 });
-
-test("API: voice status degrades cleanly when no voice host is configured", async ({ page }) => {
-  const res = await page.request.get("/api/voice/status");
-  expect(res.status()).toBe(200);
-  const body = await res.json();
-  expect(typeof body.available).toBe("boolean");
-  const tts = await page.request.post("/api/voice/tts", { data: { text: "hello" } });
-  expect([503, 200]).toContain(tts.status());
-  const stt = await page.request.post("/api/voice/stt", {
-    headers: { "content-type": "audio/webm" },
-    data: Buffer.from("not audio"),
-  });
-  expect([503, 400, 502]).toContain(stt.status());
-});
