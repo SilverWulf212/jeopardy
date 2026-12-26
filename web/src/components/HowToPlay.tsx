@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { IconCheck, IconClose, IconPlay } from "./icons";
 
 const STEPS = [
-  { n: 1, title: "Set the players", body: "Add 2–4 players, pick a color, and give each a different buzzer key." },
+  { n: 1, title: "Set the players", body: "Add 1–4 players, pick a color, and give each a different buzzer key. Solo? Use Auto host." },
   { n: 2, title: "Pick a board", body: "Choose a game set below, then press Start Game." },
   { n: 3, title: "Play the clue", body: "Pick a dollar tile, read it aloud, let players buzz — then mark ✓ or ✗." },
 ];
@@ -13,7 +13,7 @@ export function HowToPlaySteps() {
       {STEPS.map((s) => (
         <li key={s.n} className="rounded-xl border border-white/10 bg-black/25 p-3 text-left">
           <div className="flex items-center gap-2">
-            <span className="font-value text-sm font-bold text-black bg-[#ffcc57] rounded-md w-6 h-6 inline-flex items-center justify-center shrink-0">
+            <span className="font-value text-sm font-bold text-black bg-gold rounded-md w-6 h-6 inline-flex items-center justify-center shrink-0">
               {s.n}
             </span>
             <span className="font-semibold text-sm text-white">{s.title}</span>
@@ -58,6 +58,14 @@ export function HowToPlayRules() {
         </p>
       </div>
       <div>
+        <h3 className="font-semibold text-white text-[13px] uppercase tracking-wider">No host? Auto host</h3>
+        <p className="mt-1">
+          Pick <strong className="text-white">Auto host</strong> in Setup and the game runs itself: it reads each clue,
+          opens the buzzers, judges typed answers (or spoken answers with a mic when voice is on), and handles steals,
+          Daily Double and Final Jeopardy. Works solo or with 2–4 players.
+        </p>
+      </div>
+      <div>
         <h3 className="font-semibold text-white text-[13px] uppercase tracking-wider">Host keyboard shortcuts</h3>
         <p className="mt-1">
           In a clue: <kbd className="j-kbd">R</kbd> reveal/hide answer · <kbd className="j-kbd">C</kbd> correct ·{" "}
@@ -85,7 +93,7 @@ export function HowToPlayPanel() {
       <div className="grid gap-4 lg:grid-cols-[1.08fr_0.92fr] lg:items-center">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 rounded-md bg-[#ffcc57] text-black font-value font-bold text-xs tracking-widest px-2 py-1">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-gold text-black font-value font-bold text-xs tracking-widest px-2 py-1">
               <IconPlay size={12} /> HOW TO PLAY
             </span>
             <span className="text-white/70 text-xs">30-second video + quick rules</span>
@@ -160,10 +168,10 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
     >
       <div
         ref={boxRef}
-        className="w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-white/15 bg-[#060a3d] p-5 shadow-2xl"
+        className="w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl border border-white/15 bg-stage-ink p-5 shadow-2xl"
       >
         <div className="flex items-center gap-3">
-          <h2 id="help-title" className="font-value tracking-widest text-[#ffcc57] text-lg">HOW TO PLAY</h2>
+          <h2 id="help-title" className="font-value tracking-widest text-gold text-lg">HOW TO PLAY</h2>
           <button
             ref={closeRef}
             onClick={onClose}

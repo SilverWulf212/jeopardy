@@ -47,6 +47,22 @@ export interface BoardPayload {
 
 export const api = {
   health: () => fetch(`${BASE}/api/health`).then((r) => j<{ ok: boolean; time: string }>(r)),
+  voiceStatus: (): Promise<{ available: boolean; stt?: boolean; tts?: boolean }> =>
+    fetch(`${BASE}/api/voice/status`).then((r) => j<{ available: boolean; stt?: boolean; tts?: boolean }>(r)),
+  hostLockStatus: (boardId: string): Promise<{ locked: boolean }> =>
+    fetch(`${BASE}/api/host-lock/${encodeURIComponent(boardId)}`).then((r) => j<{ locked: boolean }>(r)),
+  setHostLock: (boardId: string, pin: string): Promise<{ ok: boolean; locked: boolean }> =>
+    fetch(`${BASE}/api/host-lock/${encodeURIComponent(boardId)}`, {
+      method: "PUT",
+      headers: headers(),
+      body: JSON.stringify({ pin }),
+    }).then((r) => j<{ ok: boolean; locked: boolean }>(r)),
+  unlockHost: (boardId: string, pin: string): Promise<{ ok: boolean }> =>
+    fetch(`${BASE}/api/host-lock/${encodeURIComponent(boardId)}/unlock`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin }),
+    }).then((r) => j<{ ok: boolean }>(r)),
   tags: (): Promise<string[]> => fetch(`${BASE}/api/tags`).then((r) => j<string[]>(r)),
   categories: (tag?: string, q?: string): Promise<Category[]> => {
     const p = new URLSearchParams();
@@ -85,17 +101,17 @@ export const api = {
 
   boards: (tag?: string) =>
     fetch(`${BASE}/api/boards${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`).then((r) => j<BoardSummary[]>(r)),
-  board: (id: string): Promise<BoardFull> => fetch(`${BASE}/api/boards/${id}`).then((r) => j<BoardFull>(r)),
+  board: (id: string): Promise<BoardFull> => fetch(`${BASE}/api/boards/${encodeURIComponent(id)}`).then((r) => j<BoardFull>(r)),
   createBoard: (b: BoardPayload) =>
     fetch(`${BASE}/api/boards`, {
       method: "POST", headers: headers(),
       body: JSON.stringify(b),
     }).then((r) => j<{ id: string; name: string }>(r)),
   updateBoard: (id: string, b: BoardPayload) =>
-    fetch(`${BASE}/api/boards/${id}`, {
+    fetch(`${BASE}/api/boards/${encodeURIComponent(id)}`, {
       method: "PUT", headers: headers(),
       body: JSON.stringify(b),
     }).then((r) => j<{ id: string; name: string }>(r)),
   deleteBoard: (id: string) =>
-    fetch(`${BASE}/api/boards/${id}`, { method: "DELETE", headers: headers() }).then((r) => j<{ ok: boolean }>(r)),
+    fetch(`${BASE}/api/boards/${encodeURIComponent(id)}`, { method: "DELETE", headers: headers() }).then((r) => j<{ ok: boolean }>(r)),
 };

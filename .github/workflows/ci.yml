@@ -1,0 +1,155 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: unit (web build + vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          # No npm lockfiles are committed (bun.lock is the tracked lock);
+          # key the npm cache on the package manifests instead.
+          cache: npm
+          cache-dependency-path: "**/package.json"
+      - name: Install web dependencies
+        run: npm install
+      - name: Type-check and build
+        run: npm run build
+      - name: Run unit tests
+        run: npm test -- run
+
+  e2e:
+    name: e2e (Postgres + Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: jeopardy
+          POSTGRES_PASSWORD: jeopardy
+          POSTGRES_DB: jeopardy
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U jeopardy -d jeopardy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://jeopardy:jeopardy@127.0.0.1:5432/jeopardy
+      ADMIN_TOKEN: test-admin
+      E2E_URL: http://127.0.0.1:4174
+      E2E_ADMIN_TOKEN: test-admin
+      # Empty string (not unset): playwright.config.ts uses `?? "/usr/bin/google-chrome"`,
+      # so "" makes fs.existsSync("") false and forces the bundled Chromium installed below
+      # instead of the runner's preinstalled Google Chrome.
+      E2E_CHROME_PATH: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: "**/package.json"
+      - name: Install root (Playwright) dependencies
+        run: npm install
+      - name: Install API dependencies
+        working-directory: api
+        run: npm install
+      - name: Install web dependencies
+        working-directory: web
+        run: npm install
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Initialize and seed database
+        env:
+          PGPASSWORD: jeopardy
+          PGHOST: 127.0.0.1
+          PGPORT: "5432"
+          PGUSER: jeopardy
+          PGDATABASE: jeopardy
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq postgresql-client
+          fi
+          for i in $(seq 1 30); do
+            if pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 1
+          done
+          pg_isready -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE"
+          # init.sql creates all tables/columns (incl. tags), migrate-tags.sql is idempotent;
+          # apply it before seeds (empty no-op) and again after seeds to tag the premiere set.
+          for f in db/init.sql db/migrate-tags.sql db/seed.sql db/seed-*.sql db/migrate-tags.sql; do
+            echo "Applying $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+          psql -v ON_ERROR_STOP=1 -Atc \
+            "SELECT count(*) || ' categories, ' || (SELECT count(*) FROM boards) || ' boards' FROM categories;"
+      - name: Build web
+        working-directory: web
+        run: |
+          npm run build
+          date -u +%Y%m%d-%H%M > dist/built-at.txt
+      - name: Start API and wait for /api/health
+        env:
+          PORT: "4174"
+          NODE_ENV: production
+        run: |
+          npx tsx api/src/index.ts > api.log 2>&1 &
+          echo $! > api.pid
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4174/api/health; then
+              echo
+              echo "API healthy"
+              exit 0
+            fi
+            if ! kill -0 "$(cat api.pid)" 2>/dev/null; then
+              echo "API exited early; log:"
+              cat api.log
+              exit 1
+            fi
+            sleep 1
+          done
+          echo "API did not become healthy; log:"
+          cat api.log
+          exit 1
+      - name: Run Playwright E2E tests
+        run: npx playwright test --reporter=list
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f api.pid ]; then
+            kill "$(cat api.pid)" 2>/dev/null || true
+          fi
+      - name: Upload e2e failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure-${{ github.run_attempt }}
+          path: |
+            api.log
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7

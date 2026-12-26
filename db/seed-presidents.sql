@@ -17,6 +17,13 @@ INSERT INTO categories (title, description, tags) VALUES
   ('FOUR TERMS', 'The only four term president', '{presidents}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'WASHINGTON', 'LINCOLN', 'THE WHITE HOUSE', 'ELECTIONS', 'FIRST LADIES',
+  'ON THE MONEY', 'THOMAS JEFFERSON', 'THEODORE ROOSEVELT', 'FDR & WORLD WAR II',
+  'JFK', 'NIXON & WATERGATE', 'MODERN PRESIDENTS', 'FOUR TERMS'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='WASHINGTON'),'jeopardy',200,'This state in the Pacific Northwest was named for the first president','What is Washington?',false),
 ((SELECT id FROM categories WHERE title='WASHINGTON'),'jeopardy',400,'Washington crossed this river to attack Trenton on Christmas night 1776','What is the Delaware River?',false),
@@ -28,13 +35,13 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',200,'Lincoln appears on this small cent coin','What is the penny?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',400,'1863 order by Lincoln freeing enslaved people in Confederate states','What is the Emancipation Proclamation?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',600,'Brief 1863 dedication by Lincoln at a Pennsylvania battlefield cemetery','What is the Gettysburg Address?',false),
-((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',800,'Ford Theater in Washington where Lincoln was shot in 1865','What is Ford''s Theatre?',false),
+((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',800,'This Washington theater was the site of Lincoln''s assassination in 1865','What is Ford''s Theatre?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',1000,'Actor who assassinated Lincoln in 1865','Who is John Wilkes Booth?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',200,'This city is home to the White House','What is Washington DC?',false),
-((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',400,'The office of the president in the West Wing','What is the Oval Office?',false),
-((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',600,'Annual egg roll held on the White House lawn at Easter','What is the Easter Egg Roll?',false),
+((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',400,'This West Wing room is where the president conducts daily business','What is the Oval Office?',false),
+((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',600,'This annual spring celebration on the White House lawn began in 1878','What is the Easter Egg Roll?',false),
 ((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',800,'The White House was burned in this year during the War of 1812','What is 1814?',true),
 ((SELECT id FROM categories WHERE title='THE WHITE HOUSE'),'jeopardy',1000,'This president was the first to live in the White House in 1800','Who is John Adams?',false);
 
@@ -43,13 +50,13 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='ELECTIONS'),'jeopardy',400,'This body formally elects the president, not the direct popular vote','What is the Electoral College?',false),
 ((SELECT id FROM categories WHERE title='ELECTIONS'),'jeopardy',600,'A full presidential term lasts this long','What is four years?',false),
 ((SELECT id FROM categories WHERE title='ELECTIONS'),'jeopardy',800,'Minimum age to be president under the Constitution','What is 35?',false),
-((SELECT id FROM categories WHERE title='ELECTIONS'),'jeopardy',1000,'This amendment limits presidents to two terms','What is the 22nd Amendment?',false);
+((SELECT id FROM categories WHERE title='ELECTIONS'),'jeopardy',1000,'Ratified in 1951, this constitutional change limits presidents to two terms','What is the 22nd Amendment?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',200,'Title given to the wife of the president','What is the First Lady?',false),
-((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',400,'Wife of Franklin Roosevelt and human rights leader','Who is Eleanor Roosevelt?',false),
-((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',600,'Wife of Ronald Reagan known for the Just Say No campaign','Who is Nancy Reagan?',false),
-((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',800,'Wife of James Madison who saved a portrait of Washington in 1814','Who is Dolley Madison?',false),
+((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',400,'Wife of Franklin and prominent human rights advocate','Who is Eleanor Roosevelt?',false),
+((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',600,'This First Lady championed the Just Say No anti-drug campaign in the 1980s','Who is Nancy Reagan?',false),
+((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',800,'This First Lady saved a portrait of George Washington from the White House in 1814','Who is Dolley Madison?',false),
 ((SELECT id FROM categories WHERE title='FIRST LADIES'),'jeopardy',1000,'First Lady who later became senator and secretary of state','Who is Hillary Clinton?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -61,17 +68,17 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',400,'Jefferson wrote this 1776 founding document','What is the Declaration of Independence?',false),
-((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',800,'1803 purchase from France that doubled the size of the nation','What is the Louisiana Purchase?',false),
-((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',1200,'Virginia university founded by Jefferson','What is the University of Virginia?',false),
+((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',800,'This 1803 land deal with France doubled the size of the United States','What is the Louisiana Purchase?',false),
+((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',1200,'This public university in Charlottesville was founded by Thomas Jefferson','What is the University of Virginia?',false),
 ((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',1600,'Home of Jefferson near Charlottesville Virginia','What is Monticello?',false),
 ((SELECT id FROM categories WHERE title='THOMAS JEFFERSON'),'double',2000,'Vice president under Jefferson who killed Hamilton in a duel','Who is Aaron Burr?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',400,'Mountain carving in South Dakota with Roosevelt Washington Jefferson and Lincoln','What is Mount Rushmore?',false),
 ((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',800,'Volunteer cavalry led by Roosevelt in the Spanish American War','What are the Rough Riders?',false),
-((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',1200,'Canal across Panama built during the Roosevelt years','What is the Panama Canal?',false),
-((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',1600,'War between Russia and Japan ended by Roosevelt in a Nobel Prize peace deal','What is the Russo Japanese War?',false),
-((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',2000,'1904 Roosevelt addition to this doctrine warned Europe to stay out of the Americas','What is the Monroe Doctrine?',false);
+((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',1200,'This waterway across the Isthmus of Panama opened in 1914','What is the Panama Canal?',false),
+((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',1600,'This 1904-1905 conflict was mediated by Theodore Roosevelt, who won a Nobel Peace Prize','What is the Russo-Japanese War?',false),
+((SELECT id FROM categories WHERE title='THEODORE ROOSEVELT'),'double',2000,'This 1823 policy warned Europe against further colonization in the Americas','What is the Monroe Doctrine?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='FDR & WORLD WAR II'),'double',400,'Economic crisis that FDR faced when he took office in 1933','What is the Great Depression?',false),
@@ -90,7 +97,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',400,'Year Nixon resigned the presidency','What is 1974?',false),
 ((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',800,'Nixon was the only president to do this','What is resignation?',false),
-((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',1200,'Watergate burglars targeted offices of this political party','What is the Democratic Party?',false),
+((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',1200,'These burglars targeted the headquarters of this political organization at the Watergate complex','What is the Democratic Party?',false),
 ((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',1600,'Vice president under Nixon who resigned in 1973','Who is Spiro Agnew?',true),
 ((SELECT id FROM categories WHERE title='NIXON & WATERGATE'),'double',2000,'Washington newspaper of Woodward and Bernstein in Watergate coverage','What is the Washington Post?',false);
 

@@ -18,6 +18,14 @@ INSERT INTO categories (title, description, tags) VALUES
   ('1977','The year it all began','{star-wars}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'THE FORCE', 'DROIDS', 'THE ORIGINAL TRILOGY', 'PLANETS & PLACES',
+  'VILLAINS OF THE SAGA', 'HEROES OF THE REBELLION', 'THE PREQUELS', 'THE SEQUELS',
+  'THE CLONE WARS', 'THE JEDI ORDER', 'STARSHIPS & VEHICLES',
+  'BOUNTY HUNTERS & SCOUNDRELS', '1977'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE FORCE'),'jeopardy',200,'Obi-Wan calls this an energy field created by all living things that binds the galaxy together','What is the Force?',false),
 ((SELECT id FROM categories WHERE title='THE FORCE'),'jeopardy',400,'Microscopic life form linked to Force sensitivity','What is a midi-chlorian?',false),
@@ -30,7 +38,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',400,'This astromech carried Death Star plans, served Luke, later held the map to Luke','Who is R2-D2?',false),
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',600,'Orange and white rolling droid carrying part of the map to Luke Skywalker','Who is BB-8?',false),
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',800,'Reprogrammed assassin droid who protects Grogu and says I have spoken','Who is IG-11?',false),
-((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',1000,'Separatist infantry droid known for saying Roger Roger','What is a B1 battle droid?',false);
+((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',1000,'Separatist infantry robots known for saying Roger Roger','What is a B1 battle droid?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE ORIGINAL TRILOGY'),'jeopardy',200,'The 1977 film opening crawl gives it this Episode IV subtitle','What is A New Hope?',false),
@@ -44,7 +52,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='PLANETS & PLACES'),'jeopardy',400,'Frozen world of Echo Base in The Empire Strikes Back','What is Hoth?',false),
 ((SELECT id FROM categories WHERE title='PLANETS & PLACES'),'jeopardy',600,'Gas giant home to Cloud City','What is Bespin?',false),
 ((SELECT id FROM categories WHERE title='PLANETS & PLACES'),'jeopardy',800,'Murky swamp world where Yoda lives in exile','What is Dagobah?',false),
-((SELECT id FROM categories WHERE title='PLANETS & PLACES'),'jeopardy',1000,'New Republic capital system destroyed by Starkiller Base in The Force Awakens','What is Hosnian Prime?',false);
+((SELECT id FROM categories WHERE title='PLANETS & PLACES'),'jeopardy',1000,'New Republic capital planet destroyed by Starkiller Base in The Force Awakens','What is Hosnian Prime?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='VILLAINS OF THE SAGA'),'jeopardy',200,'Black helmeted Sith Lord and father of Luke Skywalker','Who is Darth Vader?',false),
@@ -92,12 +100,12 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',400,'Fastest hunk of junk in the galaxy flown by Han Solo','What is the Millennium Falcon?',false),
 ((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',800,'Rebel single pilot fighter Luke uses at Yavin','What is an X-wing?',false),
 ((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',1200,'Four legged Imperial walker used at the Battle of Hoth','What is an AT-AT?',false),
-((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',1600,'Darth Vader Super Star Destroyer flagship','What is the Executor?',false),
+((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',1600,'Darth Vader''s Super Star Destroyer flagship','What is the Executor?',false),
 ((SELECT id FROM categories WHERE title='STARSHIPS & VEHICLES'),'double',2000,'Modified freighter home of the Spectre crew in Rebels','What is the Ghost?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',400,'Helmeted bounty hunter who delivers Han Solo in carbonite','Who is Boba Fett?',false),
-((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',800,'Mandalorian foundling named Din Djarin who protects Grogu','Who is Din Djarin?',false),
+((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',800,'This Mandalorian foundling and bounty hunter protects Grogu','Who is Din Djarin?',false),
 ((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',1200,'Green Rodian bounty hunter shot by Han in Mos Eisley','Who is Greedo?',false),
 ((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',1600,'Weequay pirate leader active in the Clone Wars and Rebels era','Who is Hondo Ohnaka?',false),
 ((SELECT id FROM categories WHERE title='BOUNTY HUNTERS & SCOUNDRELS'),'double',2000,'Blue skinned bounty hunter with a wide brimmed hat from the Clone Wars','Who is Cad Bane?',false);

@@ -47,8 +47,33 @@ services:
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       PORT: "3001"
       NODE_ENV: production
+      VOICE_HOST_URL: ${VOICE_HOST_URL:-http://voice:8081}
     ports:
       - "3001:3001"
+    mem_limit: 1536m
+
+  # Optional CPU voice host: Parakeet STT + Kokoro TTS for the Auto Host.
+  # Models live in ./voice-host/models on the host (see voice-host/README.md).
+  # Only the app talks to it; nothing is published publicly.
+  voice:
+    build:
+      context: ./voice-host
+    restart: unless-stopped
+    environment:
+      MODEL_DIR: /models
+      OMP_NUM_THREADS: "4"
+    volumes:
+      - ./voice-host/models:/models:ro
+    cpus: 4.0
+    mem_limit: 3g
+    read_only: true
+    tmpfs:
+      - /tmp:rw,exec,nosuid,nodev,size=256m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 128
 
 volumes:
   pgdata:

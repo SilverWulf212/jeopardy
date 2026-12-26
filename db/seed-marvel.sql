@@ -21,6 +21,15 @@ INSERT INTO categories (title, description, tags) VALUES
   ('MARVEL FIRSTS','Landmark debuts that started it all','{marvel}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'HEROES & ALTER EGOS', 'MCU PHASE ONE', 'TEAMS & GROUPS', 'VILLAINS',
+  'SPIDEY''S WORLD', 'MARVEL RIVALS ROSTER', 'GADGETS & ARTIFACTS',
+  'NEW YORK, MARVEL''S CITY', 'COSMIC MARVEL', 'X-MEN', 'AVENGERS ON SCREEN',
+  'STREET-LEVEL HEROES', 'MAGIC & THE MYSTIC', 'RIVALS: ROLES & BATTLEGROUNDS',
+  'MARVEL FIRSTS'
+));
+
 -- ===== SINGLE JEOPARDY =====
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='HEROES & ALTER EGOS'),'jeopardy',200,'This Queens teenager became Spider-Man after the bite of a radioactive spider','Who is Peter Parker?',false),
@@ -31,7 +40,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',200,'This 2008 film launched the MCU with Tony Stark building a suit in a cave','What is Iron Man?',false),
-((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',400,'This 2012 Joss Whedon film united the six original Avengers to battle in New York','What is The Avengers?',false),
+((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',400,'This 2012 Joss Whedon film united six original heroes to battle in New York','What is The Avengers?',false),
 ((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',600,'This 2011 film exiled the God of Thunder to New Mexico','What is Thor?',false),
 ((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',800,'This 2011 film shows Steve Rogers receiving the Super-Soldier Serum and fighting the Red Skull','What is Captain America: The First Avenger?',false),
 ((SELECT id FROM categories WHERE title='MCU PHASE ONE'),'jeopardy',1000,'This 2008 film starred Edward Norton as Bruce Banner on the run from General Ross','What is The Incredible Hulk?',false);
@@ -48,14 +57,14 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='VILLAINS'),'jeopardy',400,'This Mad Titan used the Infinity Gauntlet to wipe out half of all life','Who is Thanos?',false),
 ((SELECT id FROM categories WHERE title='VILLAINS'),'jeopardy',600,'This X-Men foe and master of magnetism can control metal','Who is Magneto?',false),
 ((SELECT id FROM categories WHERE title='VILLAINS'),'jeopardy',800,'This Spider-Man foe and Norman Osborn alter ego throws pumpkin bombs from a glider','Who is the Green Goblin?',false),
-((SELECT id FROM categories WHERE title='VILLAINS'),'jeopardy',1000,'This HYDRA leader and Captain America foe with a red skull-like face sought the Tesseract','Who is the Red Skull?',true);
+((SELECT id FROM categories WHERE title='VILLAINS'),'jeopardy',1000,'This HYDRA leader and Captain America foe with a crimson face sought the Tesseract','Who is the Red Skull?',true);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',200,'A bite from this type of irradiated creature gave Peter Parker his powers','What is a spider?',false),
 ((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',400,'Peter Parker''s Uncle Ben famously told him that with great power must also come this','What is great responsibility?',false),
 ((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',600,'This mustachioed newspaper publisher is constantly demanding pictures of Spider-Man','Who is J. Jonah Jameson?',false),
 ((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',800,'This redheaded model told Peter Parker, Face it, tiger... you just hit the jackpot','Who is Mary Jane Watson?',false),
-((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',1000,'This college girlfriend of Peter Parker died on the George Washington Bridge in Amazing Spider-Man #121','Who is Gwen Stacy?',false);
+((SELECT id FROM categories WHERE title='SPIDEY''S WORLD'),'jeopardy',1000,'This college girlfriend of Peter Parker died after a fall from a bridge in Amazing Spider-Man #121','Who is Gwen Stacy?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='MARVEL RIVALS ROSTER'),'jeopardy',200,'This Flora Colossus Guardian of the Galaxy protects teammates as a Vanguard with living wood walls','Who is Groot?',false),
@@ -69,7 +78,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',200,'Captain America carries this nearly unbreakable disc-shaped weapon made of vibranium','What is Captain America''s shield?',false),
 ((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',400,'Only the worthy can lift Thor''s hammer by this name','What is Mjolnir?',false),
 ((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',600,'This glowing chest device powers Iron Man''s suit and keeps Tony Stark alive','What is the Arc Reactor?',false),
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',800,'Thanos snapped his fingers wearing this golden gauntlet holding six Infinity Stones','What is the Infinity Gauntlet?',false),
+((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',800,'Thanos snapped his fingers wearing this golden armored glove powered by six gems','What is the Infinity Gauntlet?',false),
 ((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',1000,'Doctor Strange wears this relic that holds the Time Stone in the MCU','What is the Eye of Agamotto?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -82,10 +91,10 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 -- ===== DOUBLE JEOPARDY =====
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',400,'Peter Quill''s outlaw nickname','Who is Star-Lord?',false),
-((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',800,'This talking raccoon serves as weapons expert for the Guardians of the Galaxy','Who is Rocket Raccoon?',false),
+((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',800,'This genetically modified furball serves as weapons expert for the Guardians of the Galaxy','Who is Rocket Raccoon?',false),
 ((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',1200,'The Silver Surfer serves as herald to this planet-devouring cosmic entity','Who is Galactus?',false),
 ((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',1600,'This blue-skinned adopted daughter of Thanos joined the Guardians of the Galaxy','Who is Gamora?',true),
-((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',2000,'These six singularities that predate the universe became the powerful stones sought by Thanos','What are the Infinity Stones?',false);
+((SELECT id FROM categories WHERE title='COSMIC MARVEL'),'double',2000,'These six singularities that predate the universe became powerful gems sought by Thanos','What are the Infinity Stones?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='X-MEN'),'double',400,'This X-Men leader fires optic blasts and must wear a visor to control them','Who is Cyclops?',false),
@@ -96,7 +105,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',400,'This Wakandan king made his MCU debut in 2016''s Captain America: Civil War','Who is Black Panther?',false),
-((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',800,'This archer Avenger is known as Hawkeye','Who is Hawkeye?',false),
+((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',800,'This archer Avenger uses a bow and trick arrows','Who is Hawkeye?',false),
 ((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',1200,'This Asgardian prince of thunder wields the hammer Mjolnir','Who is Thor?',false),
 ((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',1600,'In 2012''s The Avengers, this alien army invades New York through a portal over Stark Tower','Who are the Chitauri?',false),
 ((SELECT id FROM categories WHERE title='AVENGERS ON SCREEN'),'double',2000,'This 2019 film culminated the Infinity Saga with the Avengers traveling through the Quantum Realm to undo the Snap','What is Avengers: Endgame?',false);
@@ -106,20 +115,20 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='STREET-LEVEL HEROES'),'double',800,'This Alias Investigations owner has super-strength and a troubled past with Kilgrave','Who is Jessica Jones?',false),
 ((SELECT id FROM categories WHERE title='STREET-LEVEL HEROES'),'double',1200,'This sai-wielding assassin has loved and fought Daredevil','Who is Elektra?',false),
 ((SELECT id FROM categories WHERE title='STREET-LEVEL HEROES'),'double',1600,'This Harlem hero with unbreakable skin is known for the catchphrase Sweet Christmas','Who is Luke Cage?',true),
-((SELECT id FROM categories WHERE title='STREET-LEVEL HEROES'),'double',2000,'This mystical martial artist from K''un-Lun wields a glowing chi-powered fist','Who is Iron Fist?',false);
+((SELECT id FROM categories WHERE title='STREET-LEVEL HEROES'),'double',2000,'This mystical martial artist from K''un-Lun channels glowing chi into his strikes','Who is Iron Fist?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',400,'This former neurosurgeon became Sorcerer Supreme and Master of the Mystic Arts','Who is Doctor Strange?',false),
 ((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',800,'This Spider-Man villain masters illusion with a fishbowl helmet','Who is Mysterio?',false),
 ((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',1200,'This sentient cloak worn by Doctor Strange can move and act on its own','What is the Cloak of Levitation?',false),
-((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',1600,'This ancient sorcerer taught Doctor Strange the Mystic Arts','Who is the Ancient One?',false),
+((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',1600,'This sorcerer served as Sorcerer Supreme before Doctor Strange','Who is the Ancient One?',false),
 ((SELECT id FROM categories WHERE title='MAGIC & THE MYSTIC'),'double',2000,'This ruler of the Dark Dimension seeks to merge Earth into his realm','Who is Dormammu?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',400,'In Marvel Rivals, this green rage monster fights as a Vanguard','Who is Hulk?',false),
-((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',800,'In Marvel Rivals, this fan-favorite land shark heals allies as a Strategist','Who is Jeff the Land Shark?',false),
+((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',800,'In Marvel Rivals, this fan-favorite beach-loving creature heals allies as a Strategist','Who is Jeff the Land Shark?',false),
 ((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',1200,'In Marvel Rivals, Iron Man and Spider-Man both queue as this damage-focused role','What is Duelist?',false),
-((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',1600,'In Marvel Rivals, Shin-Shibuya is a battleground within this futuristic Japanese map set in the year 2099','What is Tokyo 2099?',false),
+((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',1600,'In Marvel Rivals, Shin-Shibuya is a battleground on this futuristic Japanese map','What is Tokyo 2099?',false),
 ((SELECT id FROM categories WHERE title='RIVALS: ROLES & BATTLEGROUNDS'),'double',2000,'In Marvel Rivals, the Royal Palace is a battleground on this map fusing Asgard and the World Tree','What is Yggsgard?',false);
 
 -- ===== FINAL =====

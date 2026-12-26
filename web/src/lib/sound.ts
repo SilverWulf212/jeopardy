@@ -54,8 +54,21 @@ function seq(notes: Note[]) {
 
 const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, E6 = 1318.5, G4 = 392;
 export const sfx = {
+  // show open: bright rising fanfare when the board is revealed
+  start: () => seq([
+    { f: G4, d: 0.12, type: "triangle", g: 0.05 }, { f: C5, t: 0.12, d: 0.12, type: "triangle", g: 0.05 },
+    { f: E5, t: 0.24, d: 0.12, type: "triangle", g: 0.05 }, { f: G5, t: 0.36, d: 0.16, type: "triangle", g: 0.055 },
+    { f: C6, t: 0.52, d: 0.42, g: 0.06 }, { f: G5, t: 0.52, d: 0.42, g: 0.03 },
+  ]),
   // tile pick: crisp pop
   select: () => seq([{ f: A5, d: 0.07, type: "square", g: 0.03 }]),
+  // countdown tick: quiet clock under the last five seconds
+  tick: () => seq([{ f: A5, d: 0.045, type: "square", g: 0.022 }]),
+  // time up: two descending notes closing the answer window
+  timeUp: () => seq([
+    { f: 330, d: 0.16, type: "square", g: 0.045 },
+    { f: 247, t: 0.16, d: 0.24, type: "square", g: 0.045 },
+  ]),
   // buzzer: punchy two-tone press
   buzz: () => seq([
     { f: 196, d: 0.1, type: "square", g: 0.06 },

@@ -34,6 +34,15 @@ export function ClueModal({
 
   const resolvedRef = useRef(false);
   const overlayRef = useRef<HTMLDivElement>(null);
+  const revealRef = useRef<HTMLButtonElement>(null);
+  const wagerRef = useRef<HTMLInputElement>(null);
+  const armRef = useRef<HTMLButtonElement>(null);
+  const markRef = useRef<HTMLButtonElement>(null);
+  const returnRef = useRef<HTMLButtonElement>(null);
+  const keepRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const confirmTriggerRef = useRef<HTMLElement | null>(null);
+  const confirmWasOpenRef = useRef(false);
 
   const wagerPlayer = players.find((p) => p.id === wagerPlayerId) ?? players[0];
   const wagerMax = maxDailyDoubleWager(wagerPlayer?.score ?? 0, roundMax);
@@ -83,10 +92,81 @@ export function ClueModal({
     onStatus({ buzzedId, locked: [...locked] });
   }, [buzzedId, locked, onStatus]);
 
-  // Focus the dialog on open.
+  // Initial focus lands on the control the host needs next — Reveal answer on a clue,
+  // the wager field on a Daily Double — and follows the phase as controls swap in.
   useEffect(() => {
-    overlayRef.current?.focus();
+    const active = document.activeElement;
+    triggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+    if (needsWager) {
+      wagerRef.current?.focus();
+      wagerRef.current?.select();
+    } else {
+      revealRef.current?.focus();
+    }
+  }, [needsWager]);
+
+  // Keep focus on a live, useful control as phases swap (never stranded on body/container).
+  useEffect(() => {
+    if (phase === "wager") return;
+    if (allLocked) {
+      returnRef.current?.focus();
+      return;
+    }
+    if (buzzedId) {
+      markRef.current?.focus();
+      return;
+    }
+    if (phase === "read") {
+      // Arm button only exists in read; move there after the wager is locked.
+      if (lockedWager > 0 || needsWager) armRef.current?.focus();
+      return;
+    }
+    const active = document.activeElement;
+    const lost = !active || active === document.body || active === overlayRef.current || !overlayRef.current?.contains(active);
+    if (lost) revealRef.current?.focus();
+  }, [phase, buzzedId, allLocked, locked, lockedWager, needsWager]);
+
+  // Return focus to the board when the clue closes. Cancels restore the trigger tile
+  // via App; when a played tile becomes disabled, move to the next open tile instead.
+  useEffect(() => () => {
+    const trigger = triggerRef.current;
+    window.setTimeout(() => {
+      const active = document.activeElement as HTMLElement | null;
+      const lost = !active || active === document.body || active === document.documentElement || (active as HTMLButtonElement).disabled;
+      if (!lost) return;
+      const tiles = Array.from(document.querySelectorAll<HTMLButtonElement>(".j-tile"));
+      const enabled = tiles.filter((t) => !t.disabled);
+      if (enabled.length) {
+        const idx = trigger ? tiles.indexOf(trigger as HTMLButtonElement) : -1;
+        let target: HTMLButtonElement | undefined;
+        if (idx >= 0) {
+          target = tiles.slice(idx + 1).find((t) => !t.disabled)
+            ?? tiles.slice(0, idx).reverse().find((t) => !t.disabled);
+        }
+        (target ?? enabled[0]).focus();
+        return;
+      }
+      const fallback = document.querySelector<HTMLElement>('[data-testid="board-grid"], main button:not([disabled]), main input, main h2');
+      if (fallback) {
+        if (!fallback.matches("button, input, a, [tabindex]")) fallback.setAttribute("tabindex", "-1");
+        fallback.focus();
+      }
+    }, 0);
   }, []);
+
+  // Move focus into the cancel confirmation and restore it when dismissed.
+  useEffect(() => {
+    if (confirmingCancel) {
+      confirmWasOpenRef.current = true;
+      keepRef.current?.focus();
+    } else if (confirmWasOpenRef.current) {
+      confirmWasOpenRef.current = false;
+      const el = confirmTriggerRef.current;
+      confirmTriggerRef.current = null;
+      if (el && document.contains(el)) el.focus();
+      else revealRef.current?.focus();
+    }
+  }, [confirmingCancel]);
 
   const lockWager = () => {
     if (!wagerValid || !wagerPlayer || parsedWager === null) return;
@@ -148,8 +228,11 @@ export function ClueModal({
   };
 
   const requestCancel = () => {
-    if (buzzedId || locked.size > 0) setConfirmingCancel(true);
-    else onCancel();
+    if (buzzedId || locked.size > 0) {
+      const active = document.activeElement;
+      confirmTriggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
+      setConfirmingCancel(true);
+    } else onCancel();
   };
 
   // Host keyboard shortcuts (R reveal, C correct, X wrong, N burn, Space arm, Enter return, Esc close).
@@ -168,6 +251,8 @@ export function ClueModal({
       if (confirmingCancel) return;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
       const onControl = t && (t.tagName === "BUTTON" || t.tagName === "A" || t.tagName === "SUMMARY");
+      // Space arms buzzers in the read phase even when Reveal answer has initial focus.
+      if (key === " " && phase === "read") { e.preventDefault(); setPhase("buzz"); return; }
       if ((key === " " || key === "enter") && onControl) return;
 
       if (phase === "wager") {
@@ -217,16 +302,17 @@ export function ClueModal({
 
   const cancelConfirm = confirmingCancel && (
     <div
-      className="mx-4 sm:mx-6 mb-4 rounded-xl border border-[#ffcc57]/50 bg-black/45 p-3 text-center"
+      className="mx-4 sm:mx-6 mb-4 rounded-xl border border-gold/50 bg-black/45 p-3 text-center"
       role="alertdialog"
       aria-label="Cancel clue?"
+      aria-describedby="cancel-confirm-desc"
     >
-      <p className="text-sm text-white font-semibold">Cancel clue? It stays on the board.</p>
+      <p id="cancel-confirm-desc" className="text-sm text-white font-semibold">Cancel clue? It stays on the board.</p>
       {locked.size > 0 && (
         <p className="text-xs text-white/75 mt-1">Wrong-answer penalties already applied will stay.</p>
       )}
       <div className="flex justify-center gap-2 mt-2.5">
-        <button type="button" onClick={() => setConfirmingCancel(false)} className="j-btn-ghost px-4 py-2 text-sm min-h-11">
+        <button ref={keepRef} type="button" onClick={() => setConfirmingCancel(false)} className="j-btn-ghost px-4 py-2 text-sm min-h-11">
           Keep playing
         </button>
         <button type="button" data-testid="confirm-cancel" onClick={onCancel} className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-sm font-bold min-h-11">
@@ -244,16 +330,19 @@ export function ClueModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="clue-title"
+        aria-describedby="wager-intro"
         data-testid="clue-modal"
         className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 sm:p-6 outline-none"
         onKeyDown={trapTab}
       >
-        <div className="clue-flip w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-gradient-to-b from-[#1010ff] to-[#04048a] border-2 border-[#ffcc57] p-5 sm:p-8 text-center shadow-2xl">
-          <div className="font-value text-[#ffcc57] tracking-[0.3em] text-sm">DAILY DOUBLE</div>
-          <h2 id="clue-title" className="font-display text-2xl sm:text-3xl mt-2">
+        <div className="clue-flip j-clue-card is-dd w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl p-5 sm:p-8 text-center">
+          <div className="font-value text-gold tracking-[0.3em] text-sm">DAILY DOUBLE</div>
+          <h2 id="clue-title" className="font-display text-2xl sm:text-3xl mt-2 break-words [overflow-wrap:anywhere]">
             Wager, {wagerPlayer?.name}
           </h2>
-          <p className="text-white/75 text-sm mt-1">Choose who answers, then set their wager.</p>
+          <p id="wager-intro" className="text-white/75 text-sm mt-1">
+            Choose who gets this Daily Double — only that player can answer. Then set their wager.
+          </p>
 
           <div className="flex gap-2 justify-center mt-4 flex-wrap" role="group" aria-label="Choose player">
             {players.map((p) => {
@@ -264,8 +353,8 @@ export function ClueModal({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setWagerPlayerId(p.id)}
-                  className={`min-h-11 px-3 py-1.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-1.5 ${
-                    selected ? "bg-[#ffcc57] text-black border-[#ffcc57]" : "bg-white/10 border-white/25 hover:bg-white/15"
+                  className={`min-h-11 max-w-full px-3 py-1.5 rounded-lg border text-sm font-semibold inline-flex items-center gap-1.5 break-words [overflow-wrap:anywhere] ${
+                    selected ? "bg-gold text-black border-gold" : "bg-white/10 border-white/25 hover:bg-white/15"
                   }`}
                 >
                   <span className="w-2.5 h-2.5 rounded-full" style={{ background: p.color }} aria-hidden="true" />
@@ -279,6 +368,7 @@ export function ClueModal({
             {wagerPlayer?.name} wager, $0 to {formatMoney(wagerMax)}
           </label>
           <input
+            ref={wagerRef}
             id="wager-input"
             type="text"
             inputMode="numeric"
@@ -288,10 +378,10 @@ export function ClueModal({
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); lockWager(); } }}
             aria-describedby="wager-help"
             aria-invalid={!wagerValid}
-            className="mt-5 w-48 text-center text-3xl font-value text-black rounded-lg px-3 py-2 border-2 border-white/40 focus-visible:outline-white"
+            className="mt-5 w-48 max-w-full text-center text-3xl font-value text-black rounded-lg px-3 py-2 border-2 border-white/40 focus-visible:outline-white"
             data-testid="wager-input"
           />
-          <div className="flex justify-center gap-2 mt-2.5">
+          <div className="flex justify-center gap-2 mt-2.5 flex-wrap">
             {[
               { label: "$0", value: 0 },
               { label: "Half", value: Math.floor(wagerMax / 2) },
@@ -307,7 +397,7 @@ export function ClueModal({
               </button>
             ))}
           </div>
-          <div id="wager-help" className={`text-sm mt-2 ${wagerValid ? "text-white/75" : "text-amber-200"}`} role={wagerValid ? undefined : "alert"}>
+          <div id="wager-help" className={`text-sm mt-2 break-words [overflow-wrap:anywhere] ${wagerValid ? "text-white/75" : "text-amber-200"}`} role={wagerValid ? undefined : "alert"}>
             {wagerValid
               ? `Range $0 – ${formatMoney(wagerMax)} (greater of ${wagerPlayer?.name}'s score or the round maximum).`
               : `Enter a whole dollar amount from $0 to ${formatMoney(wagerMax)}.`}
@@ -339,25 +429,27 @@ export function ClueModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="clue-title"
+      aria-describedby="clue-question"
       data-testid="clue-modal"
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/80 p-3 sm:p-6 outline-none"
       onKeyDown={trapTab}
     >
-      <div className="clue-flip w-full max-w-4xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl bg-gradient-to-b from-[#0d0df7] to-[#03036e] border-2 border-[#ffcc5766] shadow-2xl">
+      <div className="clue-flip j-clue-card w-full max-w-4xl max-h-[calc(100dvh-1.5rem)] overflow-y-auto rounded-2xl">
         <h2 id="clue-title" className="sr-only">
           {categoryTitle} for {formatMoney(clue.value)}
         </h2>
         <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-6 py-3 bg-black/40 border-b border-white/10 flex-wrap">
-          <span className="font-value text-[#ffcc57] tracking-widest text-sm">{categoryTitle}</span>
+          <span className="font-value text-gold tracking-widest text-sm min-w-0 max-w-full break-words [overflow-wrap:anywhere]">{categoryTitle}</span>
           <span className="text-white/70 hidden sm:inline" aria-hidden="true">•</span>
-          <span className="font-value text-white text-lg">
+          <span className="font-value text-white text-lg whitespace-nowrap">
             {needsWager ? `WAGER ${formatMoney(lockedWager)}` : formatMoney(clue.value)}
           </span>
           {clue.daily_double && (
-            <span className="text-xs bg-[#ffcc57] text-black font-bold px-2 py-1 rounded">DAILY DOUBLE</span>
+            <span className="text-xs bg-gold text-black font-bold px-2 py-1 rounded whitespace-nowrap">DAILY DOUBLE</span>
           )}
-          <div className="ml-auto flex items-center gap-1.5">
+          <div className="ml-auto flex items-center gap-1.5 shrink-0">
             <button
+              ref={revealRef}
               type="button"
               onClick={() => setShowAnswer((s) => !s)}
               aria-pressed={showAnswer}
@@ -379,18 +471,18 @@ export function ClueModal({
         </div>
 
         <div className="px-5 sm:px-10 py-8 sm:py-10 flex items-center justify-center text-center">
-          <p className="font-display text-2xl md:text-4xl leading-snug break-words [overflow-wrap:anywhere]">
+          <p id="clue-question" className="font-display text-2xl md:text-4xl leading-snug break-words [overflow-wrap:anywhere]">
             {clue.question}
           </p>
         </div>
 
         {showAnswer && (
           <div
-            className="mx-4 sm:mx-6 mb-4 rounded-xl border border-[#ffcc57]/40 bg-black/30 px-4 py-3 text-center"
+            className="answer-in mx-4 sm:mx-6 mb-4 rounded-xl border border-gold/40 bg-black/30 px-4 py-3 text-center"
             aria-live="polite"
           >
             <div className="text-[11px] uppercase tracking-widest text-white/75">Answer — visible to players</div>
-            <div className="font-display text-xl md:text-2xl text-[#ffcc57] mt-1 break-words [overflow-wrap:anywhere]">
+            <div className="font-display text-xl md:text-2xl text-gold mt-1 break-words [overflow-wrap:anywhere]">
               {clue.answer}
             </div>
           </div>
@@ -398,11 +490,14 @@ export function ClueModal({
 
         {phase === "read" && (
           <div className="px-4 sm:px-6 pb-6 flex flex-col items-center gap-2">
-            <p className="text-white/75 text-sm text-center">
-              Read it aloud — buzzers turn on in a moment.
+            <p className="text-white/75 text-sm text-center break-words [overflow-wrap:anywhere]">
+              {needsWager
+                ? `Read it aloud — only ${wagerPlayer?.name ?? "the wagerer"} can buzz in for this Daily Double.`
+                : "Read it aloud — buzzers turn on in a moment."}
               <span className="hidden sm:inline"> Host: press Space to arm.</span>
             </p>
             <button
+              ref={armRef}
               type="button"
               onClick={() => setPhase("buzz")}
               className="j-btn-primary px-6 py-2.5 min-h-11"
@@ -505,7 +600,7 @@ export function ClueModal({
 
         {phase === "buzz" && buzzedId && buzzedPlayer && (
           <div className="px-4 sm:px-6 pb-6 text-center">
-            <div className="font-value text-2xl md:text-3xl" role="status">
+            <div className="font-value text-2xl md:text-3xl break-words [overflow-wrap:anywhere]" role="status">
               <span
                 className="inline-block w-3 h-3 rounded-full mr-2 align-middle"
                 style={{ background: buzzedPlayer.color }}
@@ -524,6 +619,7 @@ export function ClueModal({
             )}
             <div className="flex justify-center gap-3 mt-4 flex-wrap">
               <button
+                ref={markRef}
                 type="button"
                 data-testid="mark-correct"
                 onClick={() => markCorrect(buzzedId)}
@@ -552,10 +648,11 @@ export function ClueModal({
             <div className="text-xs uppercase tracking-widest text-white/75">
               Everyone is locked out — the answer was
             </div>
-            <div className="font-display text-2xl md:text-3xl text-[#ffcc57] mt-2 break-words [overflow-wrap:anywhere]">
+            <h3 className="font-display text-2xl md:text-3xl text-gold mt-2 break-words [overflow-wrap:anywhere]">
               {clue.answer}
-            </div>
+            </h3>
             <button
+              ref={returnRef}
               type="button"
               data-testid="return-board"
               onClick={finishAllLocked}

@@ -18,17 +18,25 @@ INSERT INTO categories (title, description, tags) VALUES
   ('ATHENS 1896','First modern Olympic Games','{olympics}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'SUMMER SPORTS', 'WINTER SPORTS', 'GOLD MEDAL MOMENTS', 'HOST CITIES',
+  'OLYMPIC SYMBOLS', 'TRACK & FIELD', 'THE ANCIENT GAMES', 'RECORD BREAKERS',
+  'GYMNASTICS GREATS', 'SWIMMING GREATS', 'BOYCOTTS & HISTORY', 'PARALYMPIC GAMES',
+  'ATHENS 1896'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',200,'Hoops game played at the Olympics by Dream Team stars','What is basketball?',false),
-((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',400,'This swimming stroke is swum on the back in freestyle events','What is backstroke?',false),
-((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',600,'This women apparatus is a 10 centimeter wide beam','What is the balance beam?',false),
+((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',400,'This swimming stroke is swum on the back and has its own Olympic events','What is backstroke?',false),
+((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',600,'This women''s gymnastics apparatus is 10 centimeters wide and 5 meters long','What is the balance beam?',false),
 ((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',800,'Japanese martial art won by ippon','What is judo?',false),
 ((SELECT id FROM categories WHERE title='SUMMER SPORTS'),'jeopardy',1000,'This many weapons are contested in Olympic fencing: epee foil and sabre','What is three?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',200,'Ice dance with triple axels and spins','What is figure skating?',false),
+((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',200,'This winter sport includes ice dance, pairs and triple axels','What is figure skating?',false),
 ((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',400,'Ice sport sliding stones toward a house','What is curling?',false),
-((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',600,'This fastest alpine event is a downhill only speed race','What is downhill?',false),
+((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',600,'This fastest alpine skiing event is a single-run speed race','What is downhill?',false),
 ((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',800,'Oval ice laps raced for speed','What is speed skating?',false),
 ((SELECT id FROM categories WHERE title='WINTER SPORTS'),'jeopardy',1000,'Headfirst solo sled run','What is skeleton?',false);
 
@@ -37,7 +45,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='GOLD MEDAL MOMENTS'),'jeopardy',400,'American sprinter with four golds at Berlin 1936','Who is Jesse Owens?',false),
 ((SELECT id FROM categories WHERE title='GOLD MEDAL MOMENTS'),'jeopardy',600,'Rome 1960 boxing champ later known as The Greatest','Who is Muhammad Ali?',false),
 ((SELECT id FROM categories WHERE title='GOLD MEDAL MOMENTS'),'jeopardy',800,'American gymnast who vaulted on an injured ankle at Atlanta 1996','Who is Kerri Strug?',false),
-((SELECT id FROM categories WHERE title='GOLD MEDAL MOMENTS'),'jeopardy',1000,'Usain Bolt won the 100m and 200m at Beijing 2008 London 2012 and Rio 2016','Who is Usain Bolt?',false);
+((SELECT id FROM categories WHERE title='GOLD MEDAL MOMENTS'),'jeopardy',1000,'This Jamaican sprinter won the 100m and 200m at Beijing 2008, London 2012 and Rio 2016','Who is Usain Bolt?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='HOST CITIES'),'jeopardy',200,'Host of the Summer Games in 2024','What is Paris?',false),
@@ -58,11 +66,11 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='TRACK & FIELD'),'jeopardy',400,'Shortest Olympic sprint','What is the 100 meter dash?',false),
 ((SELECT id FROM categories WHERE title='TRACK & FIELD'),'jeopardy',600,'Fosbury Flop event over a high bar','What is the high jump?',false),
 ((SELECT id FROM categories WHERE title='TRACK & FIELD'),'jeopardy',800,'Two day ten event contest','What is the decathlon?',false),
-((SELECT id FROM categories WHERE title='TRACK & FIELD'),'jeopardy',1000,'Throw of a heavy metal ball on a wire','What is the hammer throw?',false);
+((SELECT id FROM categories WHERE title='TRACK & FIELD'),'jeopardy',1000,'This field event uses a heavy metal ball attached to a wire handle','What is the hammer throw?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',400,'Sanctuary site of the ancient Games in Elis','What is Olympia?',false),
-((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',800,'One stade footrace the original event','What is the stadion?',false),
+((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',800,'This one-stade footrace was the original Olympic event','What is the stadion?',false),
 ((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',1200,'King of the gods honored by the ancient Games','Who is Zeus?',false),
 ((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',1600,'Four year period between ancient Games','What is an Olympiad?',false),
 ((SELECT id FROM categories WHERE title='THE ANCIENT GAMES'),'double',2000,'Roman emperor who banned the ancient Games in 393 AD','Who is Theodosius?',false);

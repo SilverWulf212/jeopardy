@@ -114,6 +114,24 @@ export function IconSearch(props: IconProps) {
   );
 }
 
+export function IconUser(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <circle cx="12" cy="8" r="3.6" />
+      <path d="M4.5 20a7.5 7.5 0 0115 0" />
+    </svg>
+  );
+}
+
+export function IconCrown(props: IconProps) {
+  return (
+    <svg {...base(props)}>
+      <path d="M3.6 8.2l4.2 3.4L12 5.2l4.2 6.4 4.2-3.4-1.7 10.1H5.3z" />
+      <path d="M8 21h8" />
+    </svg>
+  );
+}
+
 export function IconSparkle(props: IconProps) {
   return (
     <svg {...base(props)} fill="currentColor" stroke="none">

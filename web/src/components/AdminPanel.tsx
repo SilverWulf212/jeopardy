@@ -88,8 +88,14 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
   useEffect(() => { void refresh(); }, []);
 
   useEffect(() => {
+    setEditingClue(null);
+    setClueForm(emptyClueForm());
     if (!sel) { setClues([]); return; }
-    api.clues(sel).then(setClues).catch(() => setClues([]));
+    let cancelled = false;
+    api.clues(sel)
+      .then((rows) => { if (!cancelled) setClues(rows); })
+      .catch(() => { if (!cancelled) setClues([]); });
+    return () => { cancelled = true; };
   }, [sel]);
 
   const run = async (fn: () => Promise<void>, successMsg?: string) => {
@@ -193,10 +199,20 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
           setEditingClue(null);
           setEditingCat(null);
         }
+        if (editingCat === target.id) resetCatForm();
+        // Drop the deleted category from any builder slot so it can't be saved as a stale id.
+        setSingle((s) => s.filter((x) => x !== target.id));
+        setDouble((s) => s.filter((x) => x !== target.id));
+        setFinal((f) => (f === target.id ? null : f));
+        setFullFlash(null);
         await refresh();
         onChanged();
       } else if (target.kind === "clue") {
         await api.deleteClue(target.id);
+        if (editingClue === target.id) {
+          setEditingClue(null);
+          setClueForm(emptyClueForm());
+        }
         if (sel) setClues(await api.clues(sel));
         setAllClues(await api.clues().catch(() => []));
         onChanged();
@@ -214,6 +230,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
     single.includes(id) ? "jeopardy" : double.includes(id) ? "double" : final === id ? "final" : null;
 
   const addTo = (slot: Slot, id: string) => {
+    setFullFlash(null);
     if (usedIn(id) && usedIn(id) !== slot) return;
     if (slot === "final") {
       if (final === id) return;
@@ -231,6 +248,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
     }
   };
   const removeFrom = (slot: Slot, id: string) => {
+    setFullFlash(null);
     if (slot === "jeopardy") setSingle((s) => s.filter((x) => x !== id));
     else if (slot === "double") setDouble((s) => s.filter((x) => x !== id));
     else setFinal((f) => (f === id ? null : f));
@@ -242,6 +260,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
     setBName(""); setBDesc(""); setBTags("");
     setSingle([]); setDouble([]); setFinal(null);
     setEditingBoardId(null);
+    setFullFlash(null);
   };
 
   const saveBoard = () => run(async () => {
@@ -296,15 +315,18 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
     clueForm.round === "final"
       ? Number.isInteger(clueForm.value) && clueForm.value >= 0
       : Number.isInteger(clueForm.value) && clueForm.value > 0 && clueForm.value % 200 === 0;
+  const clueValueTooHigh = Number.isInteger(clueForm.value) && clueForm.value > 10000;
   const clueFormProblem = !selectedCat
     ? "Select a category to add clues."
     : !clueForm.question.trim()
       ? "Question is required."
       : !clueForm.answer.trim()
         ? "Answer is required."
-        : !clueValueValid
-          ? (clueForm.round === "final" ? "Value must be 0 or more." : "Value must be a positive multiple of 200.")
-          : "";
+        : clueValueTooHigh
+          ? "Value must be 10,000 or less."
+          : !clueValueValid
+            ? (clueForm.round === "final" ? "Value must be 0 or more." : "Value must be a positive multiple of 200.")
+            : "";
   const catFormProblem = !form.title.trim() ? "Title is required." : "";
 
   return (
@@ -314,7 +336,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
       {/* filters + admin access */}
       <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="font-value tracking-widest text-[#ffcc57] text-sm">QUESTION BANK</span>
+          <span className="font-value tracking-widest text-gold text-sm">QUESTION BANK</span>
           <div className="relative">
             <IconSearch className="absolute left-2.5 top-1/2 -translate-y-1/2 text-white/60" size={14} />
             <input
@@ -369,7 +391,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
             onClick={() => setActiveTag(null)}
             aria-pressed={activeTag === null}
             className={`min-h-9 px-3 py-1 rounded-full text-xs font-bold border ${
-              activeTag === null ? "bg-[#ffcc57] text-black border-[#ffcc57]" : "bg-white/10 border-white/20 hover:bg-white/15"
+              activeTag === null ? "bg-gold text-black border-gold" : "bg-white/10 border-white/20 hover:bg-white/15"
             }`}
           >
             All ({cats.length})
@@ -381,7 +403,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
               onClick={() => setActiveTag(activeTag === t ? null : t)}
               aria-pressed={activeTag === t}
               className={`min-h-9 px-3 py-1 rounded-full text-xs font-bold border ${
-                activeTag === t ? "bg-[#ffcc57] text-black border-[#ffcc57]" : "bg-white/10 border-white/20 hover:bg-white/15"
+                activeTag === t ? "bg-gold text-black border-gold" : "bg-white/10 border-white/20 hover:bg-white/15"
               }`}
             >
               #{t}
@@ -410,19 +432,19 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
       </div>
 
       {/* board builder */}
-      <div className="rounded-2xl bg-white/5 border border-[#ffcc5755] p-4">
+      <div className="min-w-0 rounded-2xl bg-white/5 border border-gold/30 p-4">
         <div className="flex items-center gap-3 flex-wrap">
-          <h3 className="font-value tracking-widest text-[#ffcc57] text-sm">BOARD BUILDER</h3>
+          <h3 className="font-value tracking-widest text-gold text-sm">BOARD BUILDER</h3>
           <span className="text-xs text-white/70">
             {ready}/13 slots {complete ? "· complete set" : "· need 6 single + 6 double + 1 final"}
           </span>
           {editingBoardId && (
-            <span className="text-xs px-2 py-0.5 rounded bg-[#ffcc57] text-black font-bold">
+            <span className="text-xs px-2 py-0.5 rounded bg-gold text-black font-bold break-words max-w-full">
               Editing “{boards.find((b) => b.id === editingBoardId)?.name ?? "set"}”
             </span>
           )}
           <div className="w-full h-2 rounded bg-white/10 overflow-hidden">
-            <div className="h-full bg-[#ffcc57] transition-all" style={{ width: `${Math.round((ready / 13) * 100)}%` }} />
+            <div className="h-full bg-gold transition-all" style={{ width: `${Math.round((ready / 13) * 100)}%` }} />
           </div>
         </div>
         <div className="grid md:grid-cols-3 gap-3 mt-3">
@@ -437,12 +459,12 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
           <div>
             <SlotCol title="FINAL (0/1)" ids={final ? [final] : []} slot="final" fullFlash={false}
               onDrop={(id) => addTo("final", id)} onRemove={(id) => removeFrom("final", id)}
-              dragId={dragId} setDragId={setDragId} titleOf={titleOf} accent="#ffcc57" />
+              dragId={dragId} setDragId={setDragId} titleOf={titleOf} accent="var(--j-gold)" />
             <div className="grid grid-cols-1 gap-2 mt-3">
               <input value={bName} onChange={(e) => setBName(e.target.value)} placeholder="Set name, e.g. Marvel Universe"
-                aria-label="Set name" className="bg-white/10 rounded-lg px-3 py-2 text-sm border border-white/10" />
+                aria-label="Set name" maxLength={120} className="bg-white/10 rounded-lg px-3 py-2 text-sm border border-white/10" />
               <input value={bDesc} onChange={(e) => setBDesc(e.target.value)} placeholder="Description"
-                aria-label="Set description" className="bg-white/10 rounded-lg px-3 py-2 text-sm border border-white/10" />
+                aria-label="Set description" maxLength={500} className="bg-white/10 rounded-lg px-3 py-2 text-sm border border-white/10" />
               <input value={bTags} onChange={(e) => setBTags(e.target.value)} placeholder="Tags, comma separated: marvel, science"
                 aria-label="Set tags" className="bg-white/10 rounded-lg px-3 py-2 text-sm border border-white/10" />
               <div className="flex gap-2 flex-wrap">
@@ -450,7 +472,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                   type="button"
                   onClick={() => void saveBoard()}
                   disabled={!complete || !bName.trim() || busy}
-                  className="flex-1 py-2 px-3 rounded-lg bg-[#ffcc57] hover:bg-[#ffe08a] text-black font-bold text-sm disabled:opacity-40 min-h-11"
+                  className="flex-1 py-2 px-3 rounded-lg bg-gold hover:bg-gold-hi text-black font-bold text-sm disabled:opacity-40 min-h-11"
                 >
                   {editingBoardId ? "Update set" : "Save complete game set"}
                 </button>
@@ -486,7 +508,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                   <span className="flex-1 min-w-[7rem] truncate font-semibold" title={c.title}>{c.title}</span>
                   <span className="text-[11px] text-white/60 font-mono">S{n.jeopardy} D{n.double} F{n.final}</span>
                   {inSlot ? (
-                    <span className="text-[11px] px-2 py-1 rounded bg-[#060ce9] border border-white/20 font-semibold">
+                    <span className="text-[11px] px-2 py-1 rounded bg-stage border border-white/20 font-semibold">
                       in {inSlot === "jeopardy" ? "Single" : inSlot === "double" ? "Double" : "Final"}
                     </span>
                   ) : (
@@ -517,7 +539,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                         aria-label={`Set ${c.title} as Final Jeopardy${final !== null ? " (final already chosen)" : ""}`}
                         title={final !== null ? "Remove the current Final category first" : "Set as Final Jeopardy"}
                         onClick={() => addTo("final", c.id)}
-                        className="tap44 px-2 rounded bg-white/10 border border-white/20 text-[11px] font-bold hover:bg-[#ffcc57] hover:text-black disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="tap44 px-2 rounded bg-white/10 border border-white/20 text-[11px] font-bold hover:bg-gold hover:text-black disabled:opacity-35 disabled:cursor-not-allowed"
                       >
                         Final
                       </button>
@@ -530,7 +552,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
               <div className="text-white/70 text-sm col-span-full py-2">
                 {cats.length ? (
                   <>No categories match your search.{" "}
-                    <button type="button" onClick={clearFilters} className="underline text-[#ffcc57] font-semibold">Clear filters</button>
+                    <button type="button" onClick={clearFilters} className="underline text-gold font-semibold">Clear filters</button>
                   </>
                 ) : "No categories yet — create one below."}
               </div>
@@ -541,7 +563,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
         <div className="mt-3 flex flex-col gap-2">
           {boards.map((b) => (
             <div key={b.id} className="flex flex-wrap items-center gap-2 bg-black/30 border border-white/10 rounded-lg px-2.5 py-2 text-sm">
-              <span className="font-semibold">{b.name}</span>
+              <span className="font-semibold break-words min-w-0 max-w-full">{b.name}</span>
               <span className="text-[11px] text-white/60">{b.categories} cats · {b.clues} clues</span>
               {(b.tags ?? []).map((t) => <span key={t} className="text-[10px] px-1 rounded bg-white/10 text-white/75">#{t}</span>)}
               <span className="ml-auto flex items-center gap-1.5">
@@ -563,11 +585,11 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
 
       {/* categories + clues */}
       <div className="grid md:grid-cols-[300px_1fr] gap-4">
-        <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-          <h3 className="font-value tracking-widest text-[#ffcc57] text-sm">CATEGORIES ({filtered.length})</h3>
+        <div className="min-w-0 rounded-2xl bg-white/5 border border-white/10 p-4">
+          <h3 className="font-value tracking-widest text-gold text-sm">CATEGORIES ({filtered.length})</h3>
           <div className="flex flex-col gap-1.5 mt-3 max-h-64 md:max-h-[50vh] overflow-auto pr-1">
             {filtered.map((c) => (
-              <div key={c.id} className={`rounded-lg px-2 py-1.5 border ${sel === c.id ? "bg-[#060ce9] border-[#ffcc57]" : "bg-black/30 border-white/10"}`}>
+              <div key={c.id} className={`rounded-lg px-2 py-1.5 border ${sel === c.id ? "bg-stage border-gold" : "bg-black/30 border-white/10"}`}>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -605,7 +627,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
               <div className="text-white/70 text-sm py-2">
                 {cats.length ? (
                   <>No categories match your search.{" "}
-                    <button type="button" onClick={clearFilters} className="underline text-[#ffcc57] font-semibold">Clear filters</button>
+                    <button type="button" onClick={clearFilters} className="underline text-gold font-semibold">Clear filters</button>
                   </>
                 ) : "No categories yet — add one below."}
               </div>
@@ -630,7 +652,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                 type="button"
                 onClick={() => void saveCat()}
                 disabled={!!catFormProblem || busy}
-                className="flex-1 py-2 px-3 rounded-lg bg-[#ffcc57] hover:bg-[#ffe08a] text-black font-bold text-sm disabled:opacity-40 min-h-11"
+                className="flex-1 py-2 px-3 rounded-lg bg-gold hover:bg-gold-hi text-black font-bold text-sm disabled:opacity-40 min-h-11"
               >
                 {editingCat ? "Save category" : "+ Add category"}
               </button>
@@ -641,20 +663,20 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-          <h3 className="font-value tracking-widest text-[#ffcc57] text-sm">
+        <div className="min-w-0 rounded-2xl bg-white/5 border border-white/10 p-4">
+          <h3 className="font-value tracking-widest text-gold text-sm break-words">
             CLUES {sel ? `— ${selectedCat?.title ?? ""}` : ""} ({clues.length})
           </h3>
           {selectedCat?.description && (
-            <p className="text-xs text-white/70 mt-1">{selectedCat.description}</p>
+            <p className="text-xs text-white/70 mt-1 break-words">{selectedCat.description}</p>
           )}
           <div className="flex flex-col gap-2 mt-3">
             {clues.map((cl) => (
               <div key={cl.id} className="bg-black/30 border border-white/10 rounded-xl p-3">
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <span className="px-2 py-0.5 rounded bg-white/10 font-mono">{cl.round === "jeopardy" ? "single" : cl.round}</span>
-                  <span className="font-value text-[#ffcc57]">{cl.value === 0 ? "$0" : `$${cl.value}`}</span>
-                  {cl.daily_double && <span className="px-1.5 py-0.5 rounded bg-[#ffcc57] text-black font-bold">DD</span>}
+                  <span className="font-value text-gold">{cl.value === 0 ? "$0" : `$${cl.value}`}</span>
+                  {cl.daily_double && <span className="px-1.5 py-0.5 rounded bg-gold text-black font-bold">DD</span>}
                   <span className="ml-auto flex gap-1.5">
                     <button
                       type="button"
@@ -675,15 +697,15 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                     </button>
                   </span>
                 </div>
-                <div className="text-sm mt-1.5"><span className="text-white/60">Q:</span> {cl.question}</div>
-                <div className="text-sm text-[#ffcc57] mt-0.5"><span className="text-white/60">A:</span> {cl.answer}</div>
+                <div className="text-sm mt-1.5 break-words"><span className="text-white/60">Q:</span> {cl.question}</div>
+                <div className="text-sm text-gold mt-0.5 break-words"><span className="text-white/60">A:</span> {cl.answer}</div>
               </div>
             ))}
             {!clues.length && selectedCat && <div className="text-white/70 text-sm">No clues yet for this category.</div>}
             {!clues.length && !selectedCat && <div className="text-white/70 text-sm">Select a category to see and edit its clues.</div>}
           </div>
 
-          <div className="mt-4 rounded-xl border border-[#ffcc5755] p-3 bg-black/20">
+          <div className="mt-4 rounded-xl border border-gold/30 p-3 bg-black/20">
             <div className="text-sm font-bold mb-2">{editingClue ? "Edit clue" : "New clue"}</div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               <select
@@ -703,6 +725,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
                 type="number"
                 value={clueForm.value}
                 min={0}
+                max={10000}
                 step={clueForm.round === "final" ? 1 : 200}
                 aria-label="Clue value"
                 onChange={(e) => setClueForm({ ...clueForm, value: Number(e.target.value) })}
@@ -746,7 +769,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
               type="button"
               onClick={() => void saveClue()}
               disabled={!!clueFormProblem || busy}
-              className="mt-2 px-4 py-2 rounded-lg bg-[#ffcc57] hover:bg-[#ffe08a] text-black font-bold text-sm disabled:opacity-40 min-h-11"
+              className="mt-2 px-4 py-2 rounded-lg bg-gold hover:bg-gold-hi text-black font-bold text-sm disabled:opacity-40 min-h-11"
             >
               {editingClue ? "Save changes" : "+ Add clue"}
             </button>
@@ -756,7 +779,7 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
 
       {/* host guide */}
       <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-        <h3 className="font-value tracking-widest text-[#ffcc57] text-sm">HOST GUIDE</h3>
+        <h3 className="font-value tracking-widest text-gold text-sm">HOST GUIDE</h3>
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-semibold py-1">Building a fair, complete set</summary>
           <ul className="list-disc ml-5 mt-1 text-white/80 space-y-1">
@@ -795,9 +818,9 @@ export function AdminPanel({ onChanged }: { onChanged: () => void }) {
           aria-labelledby="confirm-title"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirm(null); }}
         >
-          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#060a3d] p-5">
+          <div className="w-full max-w-md rounded-2xl border border-white/15 bg-stage-ink p-5">
             <h3 id="confirm-title" className="font-display text-xl font-bold">Delete this {confirm.kind === "category" ? "category" : confirm.kind === "clue" ? "clue" : "game set"}?</h3>
-            <p className="text-sm text-white/80 mt-2">
+            <p className="text-sm text-white/80 mt-2 break-words">
               {confirm.kind === "category" && `Delete “${confirm.title}” and its ${confirm.count} clue${confirm.count === 1 ? "" : "s"}? Sets using it lose this category.`}
               {confirm.kind === "clue" && `Delete the $${confirm.value.toLocaleString()} clue? This cannot be undone.`}
               {confirm.kind === "board" && `Delete the set “${confirm.name}”? Categories and clues are kept; the set itself is removed.`}
@@ -827,7 +850,7 @@ function SlotCol({ title, ids, slot, fullFlash, onDrop, onRemove, dragId, setDra
     <div
       onDragOver={(e) => { if (canAccept) e.preventDefault(); }}
       onDrop={(e) => { e.preventDefault(); const id = e.dataTransfer.getData("text/plain"); if (id) onDrop(id); setDragId(null); }}
-      className={`rounded-xl border-2 border-dashed p-2 min-h-[180px] bg-black/20 transition-colors ${fullFlash ? "border-red-400" : ""}`}
+      className={`min-w-0 rounded-xl border-2 border-dashed p-2 min-h-[180px] bg-black/20 transition-colors ${fullFlash ? "border-red-400" : ""}`}
       style={fullFlash ? undefined : { borderColor: dragId ? accent : "#ffffff22" }}
     >
       <div className="text-xs font-bold tracking-widest mb-1.5" style={{ color: accent }}>
@@ -835,7 +858,7 @@ function SlotCol({ title, ids, slot, fullFlash, onDrop, onRemove, dragId, setDra
       </div>
       <div className="flex flex-col gap-1">
         {ids.map((id) => (
-          <div key={id} className="flex items-center gap-1 bg-[#060ce9] border border-white/20 rounded-lg pl-2 pr-1 py-1 text-sm">
+          <div key={id} className="flex items-center gap-1 bg-stage border border-white/20 rounded-lg pl-2 pr-1 py-1 text-sm">
             <span className="flex-1 truncate font-semibold" title={titleOf(id)}>{titleOf(id)}</span>
             <button
               type="button"

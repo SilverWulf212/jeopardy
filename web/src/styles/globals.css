@@ -2,16 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Self-hosted fonts — the show never waits on a network request. */
-@font-face{font-family:'Bitter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/bitter-600.woff2') format('woff2');}
-@font-face{font-family:'Bitter';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/bitter-700.woff2') format('woff2');}
-@font-face{font-family:'Bitter';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/bitter-800.woff2') format('woff2');}
-@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/oswald-500.woff2') format('woff2');}
-@font-face{font-family:'Oswald';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/oswald-600.woff2') format('woff2');}
-@font-face{font-family:'Oswald';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/oswald-700.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/inter-400.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/inter-500.woff2') format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/inter-600.woff2') format('woff2');}
+/* Self-hosted variable fonts — one file per family, the show never waits on a network request. */
+@font-face{font-family:'Bitter';font-style:normal;font-weight:600 800;font-display:swap;src:url('/fonts/bitter-800.woff2') format('woff2');}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500 700;font-display:swap;src:url('/fonts/oswald-600.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;font-display:swap;src:url('/fonts/inter-400.woff2') format('woff2');}
 
 :root {
   color-scheme: dark;
@@ -24,6 +18,19 @@
   --j-gold-bright: #ffcc57;
   --j-correct: #15803d;
   --j-wrong: #dc2626;
+  --j-ink-gold: #05061f;
+  /* Channel forms let Tailwind bind every color utility to these tokens (text-gold, bg-gold/15, …). */
+  --j-blue-rgb: 6 12 233;
+  --j-blue-deep-rgb: 4 4 138;
+  --j-ink-rgb: 1 2 43;
+  --j-gold-rgb: 255 204 87;
+  --j-gold-hi-rgb: 255 224 138;
+  --j-gold-dim-rgb: 215 169 75;
+  --j-gold-bright-rgb: 255 204 87;
+  --j-correct-rgb: 21 128 61;
+  --j-wrong-rgb: 220 38 38;
+  --j-ink-gold-rgb: 5 6 31;
+  --j-timer-rgb: 255 84 112;
   --px: 0;
   --py: 0;
   accent-color: var(--j-gold);
@@ -32,7 +39,7 @@
 html, body, #root { height: 100%; }
 
 body {
-  background: linear-gradient(180deg, #02023a 0%, #01022b 60%, #000018 100%);
+  background: linear-gradient(180deg, #02023a 0%, var(--j-ink) 60%, #000018 100%);
   color: #fff;
   font-family: Inter, system-ui, sans-serif;
   overflow-x: clip;
@@ -47,12 +54,12 @@ body {
 .grain::before {
   background:
     radial-gradient(1100px 550px at calc(50% + var(--px) * 26px) calc(-8% + var(--py) * 18px), #1a1aff55, transparent 70%),
-    radial-gradient(800px 460px at calc(86% + var(--px) * -18px) calc(108% + var(--py) * -14px), #d7a94b22, transparent 70%);
+    radial-gradient(800px 460px at calc(86% + var(--px) * -18px) calc(108% + var(--py) * -14px), rgb(var(--j-gold-dim-rgb) / .13), transparent 70%);
 }
 .grain::after {
   background:
     conic-gradient(from 200deg at calc(12% + var(--px) * 34px) calc(90% + var(--py) * 22px), transparent 0deg, #3340ff0a 34deg, transparent 72deg),
-    conic-gradient(from 20deg at calc(90% + var(--px) * -30px) calc(8% + var(--py) * 20px), transparent 0deg, #ffcc570a 30deg, transparent 66deg);
+    conic-gradient(from 20deg at calc(90% + var(--px) * -30px) calc(8% + var(--py) * 20px), transparent 0deg, rgb(var(--j-gold-rgb) / .04) 30deg, transparent 66deg);
 }
 .grain > header { position: sticky; z-index: 40; }
 .grain > main { position: relative; z-index: 1; }
@@ -63,34 +70,39 @@ body {
 /* ---------- Buttons ---------- */
 .j-btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-  border-radius: 0.75rem; background: var(--j-gold); color: #05061f;
-  font-weight: 700; transition: background-color .15s ease, transform .12s ease;
+  border-radius: 0.75rem; background: var(--j-gold); color: var(--j-ink-gold);
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 2px 0 #a97c1c, 0 8px 22px rgba(255,204,87,.18);
+  transition: background-color .15s ease, transform .12s ease, box-shadow .12s ease;
 }
 .j-btn-primary:hover:not(:disabled) { background: var(--j-gold-hi); }
-.j-btn-primary:active:not(:disabled) { transform: translateY(1px); }
-.j-btn-primary:disabled { cursor: not-allowed; }
+.j-btn-primary:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 0 0 #a97c1c; }
+.j-btn-primary:disabled { cursor: not-allowed; box-shadow: none; }
 
 .j-btn-ghost {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
   border-radius: 0.6rem; background: rgba(255,255,255,.1); color: #fff;
   border: 1px solid rgba(255,255,255,.22);
-  transition: background-color .15s ease, border-color .15s ease;
+  transition: background-color .15s ease, border-color .15s ease, transform .12s ease;
 }
 .j-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.38); }
+.j-btn-ghost:active:not(:disabled) { transform: translateY(1px); }
 
 .j-btn-correct {
   border-radius: 0.75rem; background: var(--j-correct); color: #fff;
-  transition: background-color .15s ease, transform .12s ease;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 0 #0c4a24;
+  transition: background-color .15s ease, transform .12s ease, box-shadow .12s ease;
 }
 .j-btn-correct:hover { background: #166534; }
-.j-btn-correct:active { transform: translateY(1px); }
+.j-btn-correct:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 #0c4a24; }
 
 .j-btn-wrong {
   border-radius: 0.75rem; background: var(--j-wrong); color: #fff;
-  transition: background-color .15s ease, transform .12s ease;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 2px 0 #7f1d1d;
+  transition: background-color .15s ease, transform .12s ease, box-shadow .12s ease;
 }
 .j-btn-wrong:hover { background: #b91c1c; }
-.j-btn-wrong:active { transform: translateY(1px); }
+.j-btn-wrong:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 #7f1d1d; }
 
 .j-kbd {
   display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -102,7 +114,7 @@ body {
 /* ---------- Tiles & board ---------- */
 .j-tile {
   position: relative;
-  background: linear-gradient(180deg, #0b0bf5 0%, #060ce9 35%, #04049a 100%);
+  background: linear-gradient(180deg, #0b0bf5 0%, var(--j-blue) 35%, #04049a 100%);
   box-shadow:
     inset 0 2px 0 #ffffff44,
     inset 0 -3px 0 #00000066,
@@ -119,8 +131,8 @@ body {
       inset 0 2px 0 #ffffff55,
       inset 0 -3px 0 #00000066,
       0 18px 44px #00000088,
-      0 0 0 2px #ffcc57,
-      0 0 28px #ffcc5755;
+      0 0 0 2px var(--j-gold),
+      0 0 28px rgb(var(--j-gold-rgb) / .33);
     z-index: 2;
   }
 }
@@ -135,6 +147,10 @@ body {
   transform: none;
 }
 .j-tile.is-used:hover { transform: none; box-shadow: inset 0 0 0 1px #ffffff16; }
+@media (hover: hover) and (pointer: fine) {
+  .j-tile:not(:disabled):active { transform: perspective(600px) translateY(-1px) scale(.99); transition-duration: .06s; }
+}
+.j-tile:not(:disabled):active .j-gold-text { filter: brightness(1.12); }
 .played-mark {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
   color: #ffffff80; font-family: Oswald, Impact, sans-serif; font-weight: 600; line-height: 1;
@@ -146,7 +162,7 @@ body {
 }
 
 .j-cat {
-  background: linear-gradient(180deg, #0808c8, #04048a);
+  background: linear-gradient(180deg, #0808c8, var(--j-blue-deep));
   border: 2px solid #02023a;
   text-shadow: 2px 2px 0 #000;
   padding: 0.45rem 0.5rem;
@@ -175,15 +191,10 @@ body {
 
 .j-gold-text {
   color: var(--j-gold-bright);
-  text-shadow: 3px 3px 0 #000, 0 0 24px #d7a94b66;
+  text-shadow: 3px 3px 0 #000, 0 0 24px rgb(var(--j-gold-dim-rgb) / .4);
 }
 
-.board-enter > * { animation: tileIn .5s both; }
-.board-enter > *:nth-child(2) { animation-delay: .03s }
-.board-enter > *:nth-child(3) { animation-delay: .06s }
-.board-enter > *:nth-child(4) { animation-delay: .09s }
-.board-enter > *:nth-child(5) { animation-delay: .12s }
-.board-enter > *:nth-child(6) { animation-delay: .15s }
+.board-enter > * { animation: tileIn .5s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
 @keyframes tileIn {
   from { opacity: 0; transform: translateY(14px) scale(.97); }
   to { opacity: 1; transform: none; }
@@ -196,8 +207,8 @@ body {
 }
 
 .buzz-band {
-  background: linear-gradient(180deg, #ffe08a 0%, #ffcc57 45%, #d7a94b 100%);
-  box-shadow: 0 4px 24px #ffcc5766, inset 0 1px 0 #fff8;
+  background: linear-gradient(180deg, var(--j-gold-hi) 0%, var(--j-gold) 45%, var(--j-gold-dim) 100%);
+  box-shadow: 0 4px 24px rgb(var(--j-gold-rgb) / .4), inset 0 1px 0 #fff8;
   animation: bandGlow 1.6s ease-in-out 3;
 }
 @keyframes bandGlow {
@@ -207,7 +218,7 @@ body {
 
 .round-banner {
   animation: bannerIn .5s cubic-bezier(.16, 1, .3, 1) both;
-  text-shadow: 4px 4px 0 #000, 0 0 40px #ffcc5777;
+  text-shadow: 4px 4px 0 #000, 0 0 40px rgb(var(--j-gold-rgb) / .47);
 }
 @keyframes bannerIn {
   from { opacity: 0; transform: scale(.82); }
@@ -230,10 +241,10 @@ body {
   to { background-position: -200% 0; }
 }
 
-::selection { background: #ffcc57; color: #01022b; }
+::selection { background: var(--j-gold); color: var(--j-ink); }
 
 :focus-visible {
-  outline: 3px solid #ffcc57;
+  outline: 3px solid var(--j-gold);
   outline-offset: 2px;
 }
 
@@ -276,14 +287,30 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .j-tile { border-width: 1px; }
   .j-tile .j-gold-text { font-size: 1.15rem; }
   .j-cat { min-height: 56px; padding: 0.35rem 0.3rem; }
-  .j-cat span { font-size: 0.74rem; line-height: 1.15; max-height: 4.6em; }
+  .j-cat span { font-size: 0.84rem; line-height: 1.15; max-height: 4.6em; }
   .played-mark { font-size: 0.72rem; }
   .board-scroll {
+    order: 2;
     overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
     margin: 0 -0.75rem; padding: 0 0.75rem 0.5rem; -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), rgba(0, 0, 0, .25) 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 20px), rgba(0, 0, 0, .25) 100%);
   }
-  .board-scroll > .board-grid { min-width: 680px; height: min(62dvh, 480px); }
+  .board-scroll > .board-grid { min-width: 620px; height: min(62dvh, 480px); }
   .board-grid { gap: 0.35rem; }
+  /* One-line affordance just above the board so the horizontal scroller isn't a hidden gesture. */
+  .flex.flex-col:has(> .board-scroll)::after {
+    content: "Swipe the board for more →";
+    order: 1;
+    margin-top: -0.35rem;
+    padding-right: 0.15rem;
+    text-align: right;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / .65);
+  }
   [data-testid="clue-modal"] { align-items: flex-end !important; padding: 0 !important; }
   [data-testid="clue-modal"] > div {
     width: 100%; max-width: 100% !important; border-radius: 1rem 1rem 0 0 !important;
@@ -296,4 +323,111 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   [data-testid="clue-modal"] { align-items: flex-start !important; padding: 0.5rem !important; }
   [data-testid="clue-modal"] > div { max-height: calc(100dvh - 1rem) !important; border-radius: 1rem !important; }
   .j-cat { min-height: 44px; }
+}
+
+/* ---------- A11y: skip link, 44px touch targets, disclosure rows ---------- */
+/* Keyboard "Skip to content" link (rendered before the header in App.tsx). */
+.skip-link {
+  position: fixed; top: 0.5rem; left: 0.5rem; z-index: 100;
+  transform: translateY(-200%);
+  padding: 0.75rem 1rem; border-radius: 0.6rem;
+  background: var(--j-gold); color: var(--j-ink-gold); font-weight: 700;
+  transition: transform .15s ease;
+}
+.skip-link:focus, .skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #fff; outline-offset: 2px;
+}
+
+/* Header wordmark and nav controls stay at least 44x44px for touch.
+   Scoped under .grain so it outranks Tailwind's .min-h-10/.min-w-10 utilities. */
+.grain > header button { min-height: 2.75rem; min-width: 2.75rem; }
+
+/* Disclosure rows (Help rules, Manage host guide) keep a 44px tap target. */
+details > summary { min-height: 2.75rem; align-content: center; }
+
+/* Form fields are comfortable to tap; checkboxes/radios keep their native size. */
+main input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+main select { min-height: 2.75rem; }
+
+/* Grid/flex items must be allowed to shrink inside narrow stages (e.g. Final at 320px). */
+fieldset { min-width: 0; }
+.grid > * { min-width: 0; }
+
+/* ---------- Show cues: shared card, entrances, round banner, champion stage ---------- */
+
+/* One clue-card surface for the human clue, the auto host and Final Jeopardy. */
+.j-clue-card {
+  background: linear-gradient(180deg, #0d0df7 0%, #03036e 100%);
+  border: 2px solid rgb(var(--j-gold-rgb) / .4);
+  box-shadow: 0 25px 60px rgb(0 0 0 / .65);
+}
+.j-clue-card.is-dd { border-color: var(--j-gold); }
+.j-clue-card.is-dd { background: linear-gradient(180deg, #1010ff 0%, var(--j-blue-deep) 100%); }
+.j-clue-card.is-final { border-color: var(--j-gold); }
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.rise-in { animation: riseIn .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: var(--d, 0ms); }
+
+@keyframes answerIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+.answer-in { animation: answerIn .28s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes resultPop {
+  0% { opacity: 0; transform: scale(.86); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.result-pop { animation: resultPop .42s cubic-bezier(.16, 1, .3, 1) both; }
+
+@keyframes tickPop {
+  0% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.countdown-tick { display: inline-block; animation: tickPop .3s ease-out both; }
+
+/* Round banner: gold marquee rules over a soft wash. */
+.round-banner-wrap { position: relative; }
+.round-banner-wrap::before {
+  content: ""; position: absolute; inset: -30vmax; pointer-events: none;
+  background: radial-gradient(closest-side at 50% 50%, rgb(var(--j-gold-rgb) / .16), transparent 100%);
+}
+.round-banner-wrap > * { position: relative; }
+.round-banner-rule {
+  height: 2px; width: min(24rem, 68vw); margin: 0 auto;
+  background: linear-gradient(90deg, transparent, var(--j-gold), transparent);
+  box-shadow: 0 0 18px rgb(var(--j-gold-rgb) / .6);
+  animation: ruleIn .7s cubic-bezier(.16, 1, .3, 1) both .08s;
+}
+@keyframes ruleIn {
+  from { opacity: 0; transform: scaleX(.2); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Champion stage: one gold wash from the flies, then still. */
+.champion-stage { position: relative; isolation: isolate; }
+.champion-stage::before {
+  content: ""; position: absolute; left: 50%; top: -2.5rem; width: min(60rem, 130vw); height: 30rem;
+  transform: translateX(-50%); z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(50% 55% at 50% 12%, rgb(var(--j-gold-rgb) / .20), transparent 72%),
+    conic-gradient(from 186deg at 50% -12%, transparent 0deg, rgb(var(--j-gold-rgb) / .14) 10deg, transparent 22deg, transparent 158deg, rgb(var(--j-gold-rgb) / .14) 170deg, transparent 182deg);
+  animation: washIn 1s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes washIn {
+  from { opacity: 0; transform: translateX(-50%) scaleY(.6); }
+  to { opacity: 1; transform: translateX(-50%) scaleY(1); }
+}
+.champion-name {
+  font-family: Bitter, Georgia, serif; font-weight: 800; letter-spacing: .01em;
+  text-shadow: 3px 3px 0 #000, 0 0 42px rgb(var(--j-gold-rgb) / .35);
+}
+.champion-score {
+  font-family: Oswald, Impact, sans-serif; font-weight: 700; line-height: 1;
+  color: var(--j-gold); text-shadow: 3px 3px 0 #000, 0 0 36px rgb(var(--j-gold-rgb) / .45);
 }

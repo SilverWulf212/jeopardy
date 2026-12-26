@@ -18,15 +18,22 @@ INSERT INTO categories (title, description, tags) VALUES
   ('STEAMBOAT WILLIE','1928 short that made Mickey a star','{disney}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'MICKEY & FRIENDS', 'DISNEY PRINCESSES', 'DISNEY VILLAINS', 'ANIMATED CLASSICS',
+  'SONGS', 'ANIMAL STARS', 'PIXAR FILMS', 'THE DISNEY RENAISSANCE', 'DISNEY PARKS',
+  'WALT THE MAN', 'MODERN ERA', 'VOICE ACTORS', 'STEAMBOAT WILLIE'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',200,'Mickey''s loyal pet dog who first appeared in 1930','Who is Pluto?',false),
-((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',400,'This sailor suited duck with a short temper is a best friend of Mickey Mouse','Who is Donald Duck?',false),
+((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',400,'This sailor-suited, short-tempered Disney star is a best friend of Mickey Mouse','Who is Donald Duck?',false),
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',600,'This leading lady in polka dots debuted with Mickey in 1928 as his longtime sweetheart','Who is Minnie Mouse?',false),
-((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',800,'This tall and goofy pal of Mickey is the father of Max Goof','Who is Goofy?',false),
+((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',800,'This tall Disney dog is the father of Max','Who is Goofy?',false),
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',1000,'This peg legged cat is the longtime foe of Mickey dating back to 1925','Who is Pete?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='DISNEY PRINCESSES'),'jeopardy',200,'This 1959 princess pricks her finger and sleeps until true love kiss','Who is Aurora?',false),
+((SELECT id FROM categories WHERE title='DISNEY PRINCESSES'),'jeopardy',200,'This 1959 princess pricks her finger and sleeps until true love''s kiss','Who is Aurora?',false),
 ((SELECT id FROM categories WHERE title='DISNEY PRINCESSES'),'jeopardy',400,'This 1937 princess befriends seven dwarfs while fleeing a jealous queen','Who is Snow White?',false),
 ((SELECT id FROM categories WHERE title='DISNEY PRINCESSES'),'jeopardy',600,'This 1950 princess loses a glass slipper at the royal ball','Who is Cinderella?',false),
 ((SELECT id FROM categories WHERE title='DISNEY PRINCESSES'),'jeopardy',800,'This 1989 mermaid princess trades her voice for human legs','Who is Ariel?',false),
@@ -40,7 +47,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='DISNEY VILLAINS'),'jeopardy',1000,'This stern Paris judge who sings Hellfire hunts Esmeralda in 1996','Who is Claude Frollo?',true);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='ANIMATED CLASSICS'),'jeopardy',200,'This 1937 debut feature with a princess and seven dwarfs was Disney first full length animated film','What is Snow White and the Seven Dwarfs?',false),
+((SELECT id FROM categories WHERE title='ANIMATED CLASSICS'),'jeopardy',200,'This 1937 debut feature with a princess and seven companions was Disney''s first full-length animated film','What is Snow White and the Seven Dwarfs?',false),
 ((SELECT id FROM categories WHERE title='ANIMATED CLASSICS'),'jeopardy',400,'This 1940 classic follows a wooden puppet who wishes to be a real boy','What is Pinocchio?',false),
 ((SELECT id FROM categories WHERE title='ANIMATED CLASSICS'),'jeopardy',600,'This 1942 classic follows a young deer called Prince of the Forest','What is Bambi?',false),
 ((SELECT id FROM categories WHERE title='ANIMATED CLASSICS'),'jeopardy',800,'This 1941 classic follows a big eared elephant who learns to fly','What is Dumbo?',false),
@@ -68,7 +75,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='PIXAR FILMS'),'double',2000,'This 2008 Pixar film follows a trash robot in love with EVE','What is WALL-E?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='THE DISNEY RENAISSANCE'),'double',400,'This 1989 mermaid hit launched the Renaissance era','What is The Little Mermaid?',false),
+((SELECT id FROM categories WHERE title='THE DISNEY RENAISSANCE'),'double',400,'This 1989 animated musical launched the Disney Renaissance','What is The Little Mermaid?',false),
 ((SELECT id FROM categories WHERE title='THE DISNEY RENAISSANCE'),'double',800,'This 1991 tale of Belle and a cursed prince was Oscar nominated for Best Picture','What is Beauty and the Beast?',false),
 ((SELECT id FROM categories WHERE title='THE DISNEY RENAISSANCE'),'double',1200,'This 1992 hit features a Genie and a magic lamp in Agrabah','What is Aladdin?',false),
 ((SELECT id FROM categories WHERE title='THE DISNEY RENAISSANCE'),'double',1600,'This 1994 film was the highest grossing film of 1994 and top Renaissance grosser','What is The Lion King?',false),
@@ -76,16 +83,16 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',400,'This original California park opened by Walt Disney in 1955','What is Disneyland?',false),
-((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',800,'Walt Disney World Magic Kingdom opened 1971 in Florida; EPCOT added as second gate in 1982','What is Walt Disney World?',false),
-((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',1200,'This pink Anaheim castle honors the 1959 princess Aurora','What is Sleeping Beauty Castle?',false),
+((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',800,'This Florida resort''s Magic Kingdom opened in 1971, and EPCOT followed as its second gate in 1982','What is Walt Disney World?',false),
+((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',1200,'This pink Anaheim landmark honors the 1959 princess Aurora','What is Sleeping Beauty Castle?',false),
 ((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',1600,'This space themed indoor coaster flies through the dark in Tomorrowland','What is Space Mountain?',false),
 ((SELECT id FROM categories WHERE title='DISNEY PARKS'),'double',2000,'This pirate voyage ride in New Orleans Square inspired a film saga','What is Pirates of the Caribbean?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',400,'This Illinois city is the 1901 birthplace of Walt Disney','What is Chicago?',false),
-((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',800,'This world famous mouse co created by Walt and Ub Iwerks debuted in 1928','Who is Mickey Mouse?',false),
-((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',1200,'This lucky rabbit was the pre Mickey star Walt lost to Universal','Who is Oswald the Lucky Rabbit?',false),
-((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',1600,'This older brother co founded the Disney studio with Walt','Who is Roy Disney?',false),
+((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',800,'This world-famous cartoon star co-created by Walt Disney and Ub Iwerks debuted in 1928','Who is Mickey Mouse?',false),
+((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',1200,'This black-and-white cartoon star predated Mickey and was lost to Universal by Walt Disney','Who is Oswald the Lucky Rabbit?',false),
+((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',1600,'This older brother co-founded the animation studio with Walt','Who is Roy Disney?',false),
 ((SELECT id FROM categories WHERE title='WALT THE MAN'),'double',2000,'Walt Disney passed away in this year, five years before Disney World opened','What is 1966?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES

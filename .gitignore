@@ -11,3 +11,10 @@ video/node_modules
 video/renders/
 video/.hyperframes/
 video/package-lock.json
+
+# Voice host models (large, fetched on the server)
+voice-host/models/
+
+# Local tooling artifacts
+package-lock.json
+web/.impeccable/

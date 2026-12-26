@@ -71,7 +71,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 
 /** Validate and repair players loaded from localStorage. Returns null when unrecoverable. */
 export function normalizePlayers(raw: unknown): Player[] | null {
-  if (!Array.isArray(raw) || raw.length < 2 || raw.length > 4) return null;
+  if (!Array.isArray(raw) || raw.length < 1 || raw.length > 4) return null;
   const ids = new Set<string>();
   const keys = new Set<string>();
   const out: Player[] = [];

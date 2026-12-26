@@ -17,6 +17,13 @@ INSERT INTO categories (title, description, tags) VALUES
   ('THE HUMAN GENOME', 'Mapping all human DNA', '{human-body}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'BONES', 'MUSCLES', 'HEART & BLOOD', 'BRAIN & NERVES', 'LUNGS & BREATHING',
+  'THE SENSES', 'DIGESTION', 'THE IMMUNE SYSTEM', 'DNA & GENETICS', 'HORMONES',
+  'SKIN, HAIR & NAILS', 'SLEEP', 'THE HUMAN GENOME'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='BONES'),'jeopardy',200,'Adults have 206 of these hard structures','What are bones?',false),
 ((SELECT id FROM categories WHERE title='BONES'),'jeopardy',400,'Largest bone in the body found in the thigh','What is the femur?',false),
@@ -34,14 +41,14 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',200,'Organ that pumps blood through the body','What is the heart?',false),
 ((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',400,'Red fluid that carries oxygen around the body','What is blood?',false),
-((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',600,'Cells that carry oxygen using hemoglobin','What are red blood cells?',false),
+((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',600,'These disc-shaped blood components carry oxygen using hemoglobin','What are red blood cells?',false),
 ((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',800,'Vessels that carry blood away from the heart','What are arteries?',false),
 ((SELECT id FROM categories WHERE title='HEART & BLOOD'),'jeopardy',1000,'Iron protein in red cells that binds oxygen','What is hemoglobin?',true);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',200,'Organ inside the skull that controls thought','What is the brain?',false),
 ((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',400,'Cells that carry nerve signals','What are neurons?',false),
-((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',600,'Brain plus spinal cord form this system','What is the central nervous system?',false),
+((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',600,'The brain and spinal cord make up this part of the body''s control network','What is the central nervous system?',false),
 ((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',800,'Largest part of the brain for thinking and memory','What is the cerebrum?',false),
 ((SELECT id FROM categories WHERE title='BRAIN & NERVES'),'jeopardy',1000,'Small hindbrain area that controls balance','What is the cerebellum?',false);
 
@@ -67,7 +74,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='DIGESTION'),'double',2000,'Greenish fluid from the liver that digests fats','What is bile?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='THE IMMUNE SYSTEM'),'double',400,'Cells that fight germs in the blood','What are white blood cells?',false),
+((SELECT id FROM categories WHERE title='THE IMMUNE SYSTEM'),'double',400,'These infection-fighting components of the immune system patrol the blood','What are white blood cells?',false),
 ((SELECT id FROM categories WHERE title='THE IMMUNE SYSTEM'),'double',800,'Proteins that tag germs after infection or vaccine','What are antibodies?',false),
 ((SELECT id FROM categories WHERE title='THE IMMUNE SYSTEM'),'double',1200,'Bean shaped glands in the neck that filter germs','What are lymph nodes?',false),
 ((SELECT id FROM categories WHERE title='THE IMMUNE SYSTEM'),'double',1600,'Shots that train the immune system against disease','What are vaccines?',true),
@@ -102,7 +109,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='SLEEP'),'double',2000,'Disorder of being unable to fall or stay asleep','What is insomnia?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='THE HUMAN GENOME'),'final',0,'2003 project that completed the first full map of human DNA','What is the Human Genome Project?',false);
+((SELECT id FROM categories WHERE title='THE HUMAN GENOME'),'final',0,'Completed in 2003, this international effort mapped the sequence of human DNA','What is the Human Genome Project?',false);
 
 INSERT INTO boards (name, description, tags) VALUES ('Human Body', 'Textbook human body from bones to genome. Verified facts.', '{human-body}')
 ON CONFLICT (name) DO NOTHING;

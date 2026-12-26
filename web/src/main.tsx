@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
+import { HostKeyPage } from "./components/HostKey";
 import "./styles/globals.css";
 
 // Umami analytics (self-hosted): set VITE_UMAMI_URL + VITE_UMAMI_WEBSITE_ID to enable.
@@ -39,8 +40,8 @@ class ErrorBoundary extends React.Component<
     if (this.state.error) {
       return (
         <div className="min-h-full flex items-center justify-center p-6">
-          <div className="max-w-md w-full rounded-2xl border border-white/15 bg-[#01022b] p-6 text-center">
-            <div className="font-value tracking-[0.3em] text-[#ffcc57] text-sm">STAGE INTERRUPTION</div>
+          <div className="max-w-md w-full rounded-2xl border border-white/15 bg-stage-ink p-6 text-center">
+            <div className="font-value tracking-[0.3em] text-gold text-sm">STAGE INTERRUPTION</div>
             <h1 className="font-display text-2xl font-bold mt-2">Something went wrong.</h1>
             <p className="text-white/75 text-sm mt-2">
               Reload to keep playing. If it keeps happening, reset the saved setup data.
@@ -48,7 +49,7 @@ class ErrorBoundary extends React.Component<
             <div className="flex justify-center gap-2 mt-5 flex-wrap">
               <button
                 onClick={() => window.location.reload()}
-                className="px-5 py-2.5 rounded-xl bg-[#ffcc57] text-black font-bold min-h-11"
+                className="px-5 py-2.5 rounded-xl bg-gold text-black font-bold min-h-11"
               >
                 Reload
               </button>
@@ -67,10 +68,13 @@ class ErrorBoundary extends React.Component<
   }
 }
 
+const hostParam = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("host") : null;
+const hostBoardId = hostParam && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(hostParam) ? hostParam : null;
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      {hostBoardId ? <HostKeyPage boardId={hostBoardId} /> : <App />}
     </ErrorBoundary>
   </React.StrictMode>
 );

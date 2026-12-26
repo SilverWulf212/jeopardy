@@ -275,3 +275,270 @@ test("cache headers: shell no-store, hashed assets immutable", async ({ page }) 
   const js = await page.request.get(asset!);
   expect(js.headers()["cache-control"]).toContain("immutable");
 });
+
+// ---------- Host key (human host on a phone) ----------
+
+async function clearHostLock(page: Page, boardId: string) {
+  const res = await page.request.put(`/api/host-lock/${boardId}`, {
+    headers: { "x-admin-token": ADMIN_TOKEN },
+    data: { pin: "" },
+  });
+  expect(res.ok(), `clear host lock for ${boardId}`).toBeTruthy();
+}
+
+async function hostUrlAndBoardId(page: Page): Promise<{ url: string; boardId: string }> {
+  const url = (await page.getByTestId("host-url").innerText()).trim();
+  const boardId = new URL(url).searchParams.get("host") ?? "";
+  expect(url).toMatch(/\/\?host=[0-9a-f-]{8,}/i);
+  expect(boardId).toBeTruthy();
+  return { url, boardId };
+}
+
+test("host key: one-screen guide, QR, PIN lock and answer reveal", async ({ page, browser }) => {
+  await page.goto("/");
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  await expect(page.getByTestId("board-list")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId("host-mode-human")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("PLAYING FROM ONE SCREEN?")).toBeVisible();
+  await expect(page.getByTestId("host-qr")).toBeVisible();
+  const { url, boardId } = await hostUrlAndBoardId(page);
+  await clearHostLock(page, boardId);
+
+  const phone = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const hp = await phone.newPage();
+  try {
+    // Save a server-side PIN for this board.
+    await page.getByTestId("host-pin-admin").fill(ADMIN_TOKEN);
+    await page.getByTestId("host-pin-setup").fill("2468");
+    await page.getByTestId("host-pin-save").click();
+    await expect(page.getByTestId("host-pin-msg")).toContainText("PIN saved");
+
+    // Open the answer key on a "phone" (fresh browser context, no local state).
+    await hp.goto(url);
+    await expect(hp.getByTestId("host-pin-input")).toBeVisible({ timeout: 10000 });
+    await hp.getByTestId("host-pin-input").fill("0000");
+    await hp.getByTestId("host-pin-unlock").click();
+    await expect(hp.getByText("Wrong PIN.")).toBeVisible();
+    await hp.getByTestId("host-pin-input").fill("2468");
+    await hp.getByTestId("host-pin-unlock").click();
+    await expect(hp.getByTestId("host-key-page")).toBeVisible({ timeout: 15000 });
+    await expect(hp.getByText("Host only — keep this screen away from players.")).toBeVisible();
+
+    // Answers are hidden inside collapsed rows until tapped.
+    const firstClue = hp.locator('[data-testid^="host-clue-"]').first();
+    await expect(firstClue).toBeVisible();
+    await expect(firstClue).not.toHaveAttribute("open", /.*/);
+    await firstClue.locator("summary").click();
+    await expect(firstClue).toContainText("ANSWER");
+
+    // Round tabs switch to Final Jeopardy.
+    await hp.getByRole("button", { name: "Final Jeopardy" }).click();
+    await expect(hp.locator('[data-testid^="host-clue-"]').first()).toContainText("ANSWER");
+
+    // The phone remembers the unlocked session across reloads, not the PIN gate.
+    await hp.reload();
+    await expect(hp.getByTestId("host-key-page")).toBeVisible({ timeout: 15000 });
+
+    // PIN is stored server-side: clear it again from Setup.
+    await page.getByTestId("host-pin-setup").fill("");
+    await page.getByTestId("host-pin-save").click();
+    await expect(page.getByTestId("host-pin-msg")).toContainText("PIN cleared");
+  } finally {
+    await clearHostLock(page, boardId);
+    await phone.close();
+  }
+});
+
+test("host key: works at 320px without horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  await expect(page.getByTestId("board-list")).toBeVisible({ timeout: 15000 });
+  const { url, boardId } = await hostUrlAndBoardId(page);
+  await clearHostLock(page, boardId);
+  try {
+    await page.goto(url);
+    await expect(page.getByTestId("host-key-page")).toBeVisible({ timeout: 15000 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+    const setupOverflow = await (async () => {
+      await page.goto("/");
+      await page.evaluate(() => {
+        localStorage.setItem("j-host-mode", "auto");
+      });
+      await page.reload();
+      await expect(page.getByTestId("host-mode-auto")).toHaveAttribute("aria-pressed", "true");
+      return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    })();
+    expect(setupOverflow).toBeLessThanOrEqual(1);
+  } finally {
+    await clearHostLock(page, boardId);
+  }
+});
+
+// ---------- Auto host (no human) ----------
+
+/** Keep auto-host tests deterministic: only the Daily Double test enables Daily Doubles. */
+async function disableDailyDoubles(page: Page) {
+  await page.route(/\/api\/boards\/[^/?]+$/, async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    for (const c of json.clues ?? []) c.daily_double = false;
+    await route.fulfill({ response: res, json });
+  });
+}
+
+async function startAutoGame(page: Page, playerCount: number) {
+  await page.goto("/");
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  await expect(page.getByTestId("start-game")).toBeEnabled({ timeout: 15000 });
+  await page.getByTestId("host-mode-auto").click();
+  await expect(page.getByTestId("host-mode-auto")).toHaveAttribute("aria-pressed", "true");
+  while ((await page.locator('[data-testid^="player-name-"]').count()) > playerCount) {
+    await page.locator('button[aria-label^="Remove Player"]').first().click();
+  }
+  await page.getByTestId("start-game").click();
+  await expect(page.locator(".j-tile").first()).toBeVisible({ timeout: 15000 });
+}
+
+async function visibleClue(page: Page): Promise<{ answer: string; value: number; question: string }> {
+  const question = (await page.locator('[data-testid="auto-host-modal"] p.font-display').first().innerText()).trim();
+  const boardId = await page.evaluate(() => localStorage.getItem("j-board-id"));
+  const res = await page.request.get(`/api/boards/${boardId}`);
+  const board = await res.json();
+  const clue = board.clues.find((c: { question: string }) => c.question === question);
+  expect(clue, `no clue found for: ${question}`).toBeTruthy();
+  return {
+    question,
+    value: clue.value,
+    answer: String(clue.answer).replace(/^(what|who|where|when)\s+(is|are|was|were)\s+/i, ""),
+  };
+}
+
+test("auto host: solo game runs without a human host", async ({ page }) => {
+  await disableDailyDoubles(page);
+  await startAutoGame(page, 1);
+  await expect(page.getByTestId("auto-host-badge")).toContainText("AUTO HOST");
+  await expect(page.getByTestId("auto-host-modal")).toBeVisible({ timeout: 10000 });
+  await page.getByTestId("auto-skip-read").click();
+  await expect(page.getByTestId("auto-answer-input")).toBeVisible();
+
+  // Correct answer scores the solo player.
+  const first = await visibleClue(page);
+  await page.getByTestId("auto-answer-input").fill(first.answer);
+  await page.getByTestId("auto-answer-input-submit").click();
+  await expect(page.getByTestId("auto-result")).toBeVisible();
+  await expect(page.getByTestId("score-card-0")).toContainText(`$${first.value.toLocaleString("en-US")}`);
+  await expect(page.getByTestId("auto-host-modal")).toBeHidden({ timeout: 5000 });
+
+  // Next clue opens automatically; a wrong answer subtracts and reveals the answer.
+  await expect(page.getByTestId("auto-host-modal")).toBeVisible({ timeout: 10000 });
+  await page.getByTestId("auto-skip-read").click();
+  const second = await visibleClue(page);
+  await page.getByTestId("auto-answer-input").fill("definitely wrong zzz");
+  await page.getByTestId("auto-answer-input-submit").click();
+  await expect(page.getByTestId("auto-result")).toContainText("The answer was:");
+  const net = first.value - second.value;
+  await expect(page.getByTestId("score-card-0")).toContainText(
+    net < 0 ? `\u2212$${Math.abs(net).toLocaleString("en-US")}` : `$${net.toLocaleString("en-US")}`
+  );
+});
+
+test("auto host: versus buzz, lockout and steal", async ({ page }) => {
+  await disableDailyDoubles(page);
+  await startAutoGame(page, 3);
+  await expect(page.getByTestId("auto-host-modal")).toBeVisible({ timeout: 10000 });
+  await page.getByTestId("auto-skip-read").click();
+  await expect(page.getByText("BUZZ IN!")).toBeVisible();
+  await page.getByTestId("auto-buzz-0").click();
+  const clue = await visibleClue(page);
+  await page.getByTestId("auto-answer-input").fill("totally wrong zzz");
+  await page.getByTestId("auto-answer-input-submit").click();
+  await expect(page.getByTestId("auto-result")).toContainText("can steal");
+  await expect(page.getByTestId("auto-buzz-0")).toBeDisabled({ timeout: 6000 });
+  await page.getByTestId("auto-buzz-1").click();
+  await page.getByTestId("auto-answer-input").fill(clue.answer);
+  await page.getByTestId("auto-answer-input-submit").click();
+  await expect(page.getByTestId("auto-result")).toContainText(`+$${clue.value.toLocaleString("en-US")}`);
+  await expect(page.getByTestId("score-card-0")).toContainText(`\u2212$${clue.value.toLocaleString("en-US")}`);
+  await expect(page.getByTestId("score-card-1")).toContainText(`$${clue.value.toLocaleString("en-US")}`);
+});
+
+test("auto host: Daily Double wager validation and scoring", async ({ page }) => {
+  await page.route(/\/api\/boards\/[^/?]+$/, async (route) => {
+    const res = await route.fetch();
+    const json = await res.json();
+    for (const c of json.clues ?? []) if (c.round === "jeopardy") c.daily_double = true;
+    await route.fulfill({ response: res, json });
+  });
+  await startAutoGame(page, 1);
+  await expect(page.getByTestId("auto-host-modal")).toBeVisible({ timeout: 10000 });
+  await expect(page.getByTestId("auto-wager-input")).toBeVisible();
+  const confirm = page.getByTestId("auto-wager-confirm");
+  await expect(confirm).toBeEnabled();
+  await page.getByTestId("auto-wager-input").fill("999999");
+  await expect(confirm).toBeDisabled();
+  await page.getByTestId("auto-wager-input").fill("400");
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await page.getByTestId("auto-skip-read").click();
+  const clue = await visibleClue(page);
+  await page.getByTestId("auto-answer-input").fill(clue.answer);
+  await page.getByTestId("auto-answer-input-submit").click();
+  await expect(page.getByTestId("auto-result")).toContainText("+$400");
+  await expect(page.getByTestId("score-card-0")).toContainText("$400");
+});
+
+test("auto host: Final Jeopardy answers are judged and a tie can be crowned", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); });
+  await page.reload();
+  await expect(page.getByTestId("start-game")).toBeEnabled({ timeout: 15000 });
+  await page.getByTestId("host-mode-auto").click();
+  await page.getByTestId("start-game").click();
+  await expect(page.locator(".j-tile").first()).toBeVisible({ timeout: 15000 });
+  // Race the auto host to the Final screen (the button is behind the modal once it opens).
+  await page.getByTestId("skip-final").click({ timeout: 1200 });
+  await expect(page.getByTestId("final-reveal")).toBeVisible();
+
+  for (let i = 0; i < 3; i++) await page.getByTestId(`final-wager-${i}`).fill("200");
+  await page.getByTestId("final-reveal").click();
+
+  const boardId = await page.evaluate(() => localStorage.getItem("j-board-id"));
+  const board = await (await page.request.get(`/api/boards/${boardId}`)).json();
+  const finalClue = board.clues.find((c: { round: string }) => c.round === "final");
+  const answer = String(finalClue.answer).replace(/^(what|who|where|when)\s+(is|are|was|were)\s+/i, "");
+
+  await page.getByTestId("final-answer-0").fill(answer);
+  await page.getByTestId("final-answer-0-submit").click();
+  await page.getByTestId("final-answer-1").fill("wrong answer zzz");
+  await page.getByTestId("final-answer-1-submit").click();
+  await page.getByTestId("final-answer-2").fill(answer);
+  await page.getByTestId("final-answer-2-submit").click();
+
+  const crown = page.getByTestId("crown-winner");
+  await expect(crown).toBeEnabled();
+  // Match only each player's result line (not ancestor cards or host commentary).
+  await expect(page.getByText(/^CORRECT\b/)).toHaveCount(2);
+  await expect(page.getByText(/^WRONG\b/)).toHaveCount(1);
+  await crown.click();
+  await expect(page.getByRole("heading", { name: "IT'S A TIE!" })).toBeVisible();
+  await expect(page.getByText("Player 1 & Player 3")).toBeVisible();
+});
+
+test("API: voice status degrades cleanly when no voice host is configured", async ({ page }) => {
+  const res = await page.request.get("/api/voice/status");
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect(typeof body.available).toBe("boolean");
+  const tts = await page.request.post("/api/voice/tts", { data: { text: "hello" } });
+  expect([503, 200]).toContain(tts.status());
+  const stt = await page.request.post("/api/voice/stt", {
+    headers: { "content-type": "audio/webm" },
+    data: Buffer.from("not audio"),
+  });
+  expect([503, 400, 502]).toContain(stt.status());
+});

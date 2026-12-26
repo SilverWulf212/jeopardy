@@ -40,3 +40,9 @@ CREATE INDEX IF NOT EXISTS idx_clues_cat ON clues(category_id);
 CREATE INDEX IF NOT EXISTS idx_clues_round ON clues(round);
 CREATE INDEX IF NOT EXISTS idx_categories_tags ON categories USING GIN (tags);
 CREATE INDEX IF NOT EXISTS idx_boards_tags ON boards USING GIN (tags);
+
+CREATE TABLE IF NOT EXISTS host_locks (
+  board_id UUID PRIMARY KEY REFERENCES boards(id) ON DELETE CASCADE,
+  pin_hash TEXT NOT NULL,
+  updated_at TIMESTAMPTZ DEFAULT now()
+);

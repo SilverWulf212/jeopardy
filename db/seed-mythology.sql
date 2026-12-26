@@ -18,6 +18,14 @@ INSERT INTO categories (title, description, tags) VALUES
   ('THE LABYRINTH','The maze of Crete','{mythology}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'KING OF THE GODS', 'GODDESSES', 'MONSTERS & BEASTS', 'MORTAL HEROES',
+  'THE TROJAN WAR', 'ORACLES & PROPHECIES', 'THE ILIAD', 'THE ODYSSEY',
+  'JASON & THE ARGONAUTS', 'THE TWELVE LABORS', 'THE UNDERWORLD',
+  'TITANS & CREATION', 'THE LABYRINTH'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='KING OF THE GODS'),'jeopardy',200,'This king of the gods ruled from Mount Olympus','Who is Zeus?',false),
 ((SELECT id FROM categories WHERE title='KING OF THE GODS'),'jeopardy',400,'This lightning weapon forged by the Cyclopes was the emblem of Zeus','What is a thunderbolt?',false),
@@ -36,7 +44,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',200,'This half bull half man dwelled in the Cretan labyrinth','What is the Minotaur?',false),
 ((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',400,'This Gorgon with serpent hair was slain by Perseus','Who is Medusa?',false),
 ((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',600,'Fifty headed in Hesiod, later three headed hound of Hades','Who is Cerberus?',false),
-((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',800,'This great lion with invulnerable hide was strangled by Heracles','What is the Nemean lion?',false),
+((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',800,'This beast with an invulnerable hide was strangled by Heracles','What is the Nemean lion?',false),
 ((SELECT id FROM categories WHERE title='MONSTERS & BEASTS'),'jeopardy',1000,'This fire breathing beast part lion part goat was slain by Bellerophon','What is the Chimera?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -55,8 +63,8 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',200,'Apollo gives oracles at this sanctuary town','What is Delphi?',false),
-((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',400,'At Dodona the will of Zeus was read in the rustling leaves of these sacred trees','What are oak trees?',false),
-((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',600,'The priestess at Delphi who delivered Apollo prophecies','Who is the Pythia?',false),
+((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',400,'At Dodona the will of Zeus was read in the rustling leaves of these sacred oaks','What are oak trees?',false),
+((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',600,'The priestess at Delphi who delivered Apollo''s prophecies','Who is the Pythia?',false),
 ((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',800,'This Lydian king tested the oracles before attacking Persia','Who is Croesus?',false),
 ((SELECT id FROM categories WHERE title='ORACLES & PROPHECIES'),'jeopardy',1000,'Alexander sought this Siwa oasis oracle to confirm his divine father','Who is Zeus-Ammon?',false);
 
@@ -76,17 +84,17 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',400,'This golden prize in Colchis was the goal of Jason','What is the Golden Fleece?',false),
-((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',800,'This shipwright Argus built the Argo','Who is Argus the builder?',false),
+((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',800,'This shipwright built the Argo for Jason','Who is Argus?',false),
 ((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',1200,'This Colchian witch helped Jason yoke fire breathing bulls','Who is Medea?',false),
 ((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',1600,'This uncle of Jason sent him for the Fleece to claim the throne of Iolcus','Who is Pelias?',false),
-((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',2000,'Pollux the boxer and Castor the horseman, twin Argonauts','Who are Castor and Pollux?',false);
+((SELECT id FROM categories WHERE title='JASON & THE ARGONAUTS'),'double',2000,'These twin brothers, one a boxer and one a horseman, sailed with Jason on the Argo','Who are Castor and Pollux?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',400,'This Mycenaean king imposed twelve labors upon Heracles','Who is Eurystheus?',false),
-((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',800,'Amazon queen Hippolyta belt won by Heracles','What is the belt of Hippolyta?',false),
-((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',1200,'Three bodied Geryon cattle seized by Heracles','What are the cattle of Geryon?',true),
-((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',1600,'Man eating mares of Thracian Diomedes','What are the mares of Diomedes?',false),
-((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',2000,'Golden apples of the Hesperides','What are the apples of the Hesperides?',false);
+((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',800,'This Amazon queen''s girdle was the object of Heracles'' ninth labor','What is the belt of Hippolyta?',false),
+((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',1200,'This three-bodied giant''s herd was the tenth labor of Heracles','What are the cattle of Geryon?',true),
+((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',1600,'This Thracian king''s man-eating horses were the eighth labor of Heracles','What are the mares of Diomedes?',false),
+((SELECT id FROM categories WHERE title='THE TWELVE LABORS'),'double',2000,'These golden fruits guarded by a dragon were the eleventh labor of Heracles','What are the apples of the Hesperides?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE UNDERWORLD'),'double',400,'This stern god ruled the dead with Persephone','Who is Hades?',false),
@@ -100,7 +108,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='TITANS & CREATION'),'double',800,'This sky father was overthrown by his son Cronus','Who is Uranus?',false),
 ((SELECT id FROM categories WHERE title='TITANS & CREATION'),'double',1200,'This Titan stole fire for mortals and was chained to a rock','Who is Prometheus?',false),
 ((SELECT id FROM categories WHERE title='TITANS & CREATION'),'double',1600,'This Titan son of Hyperion drives the chariot of the sun','Who is Helios?',false),
-((SELECT id FROM categories WHERE title='TITANS & CREATION'),'double',2000,'This yawning void was first of all in Hesiod creation','What is Chaos?',false);
+((SELECT id FROM categories WHERE title='TITANS & CREATION'),'double',2000,'This yawning void was first of all in Hesiod''s creation','What is Chaos?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE LABYRINTH'),'final',0,'This craftsman built wings of wax and feathers to escape Crete with his son Icarus','Who is Daedalus?',false);

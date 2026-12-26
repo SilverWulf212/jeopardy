@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T17:45:00Z",
+  "title": "Design System: JEOPARDY! — Self-Hosted Game",
+  "extensions": {
+    "colorMeta": {
+      "stage-blue": {
+        "role": "primary",
+        "displayName": "Studio Blue",
+        "canonical": "oklch(42.8% 0.289 264.6)",
+        "tonalRamp": ["oklch(20% 0.289 265)", "oklch(30% 0.289 265)", "oklch(40% 0.289 265)", "oklch(50% 0.289 265)", "oklch(60% 0.289 265)", "oklch(70% 0.289 265)", "oklch(85% 0.202 265)", "oklch(95% 0.202 265)"]
+      },
+      "studio-blue": {
+        "role": "primary",
+        "displayName": "Studio Blue Deep",
+        "canonical": "oklch(29.1% 0.195 265.1)",
+        "tonalRamp": ["oklch(20% 0.195 265)", "oklch(30% 0.195 265)", "oklch(40% 0.195 265)", "oklch(50% 0.195 265)", "oklch(60% 0.195 265)", "oklch(70% 0.195 265)", "oklch(85% 0.137 265)", "oklch(95% 0.137 265)"]
+      },
+      "midnight-indigo": {
+        "role": "neutral",
+        "displayName": "Midnight Indigo",
+        "canonical": "oklch(13.9% 0.085 266.5)",
+        "tonalRamp": ["oklch(20% 0.085 267)", "oklch(30% 0.085 267)", "oklch(40% 0.085 267)", "oklch(50% 0.085 267)", "oklch(60% 0.085 267)", "oklch(70% 0.085 267)", "oklch(85% 0.059 267)", "oklch(95% 0.059 267)"]
+      },
+      "spotlight-gold": {
+        "role": "primary",
+        "displayName": "Spotlight Gold",
+        "canonical": "oklch(86.9% 0.144 85.1)",
+        "tonalRamp": ["oklch(20% 0.144 85)", "oklch(30% 0.144 85)", "oklch(40% 0.144 85)", "oklch(50% 0.144 85)", "oklch(60% 0.144 85)", "oklch(70% 0.144 85)", "oklch(85% 0.101 85)", "oklch(95% 0.101 85)"]
+      },
+      "spotlight-gold-hi": {
+        "role": "primary",
+        "displayName": "Spotlight Gold Hi",
+        "canonical": "oklch(91.4% 0.111 90.3)",
+        "tonalRamp": ["oklch(20% 0.111 90)", "oklch(30% 0.111 90)", "oklch(40% 0.111 90)", "oklch(50% 0.111 90)", "oklch(60% 0.111 90)", "oklch(70% 0.111 90)", "oklch(85% 0.078 90)", "oklch(95% 0.078 90)"]
+      },
+      "brass-dim": {
+        "role": "secondary",
+        "displayName": "Brass Dim",
+        "canonical": "oklch(75.9% 0.123 82.7)",
+        "tonalRamp": ["oklch(20% 0.123 83)", "oklch(30% 0.123 83)", "oklch(40% 0.123 83)", "oklch(50% 0.123 83)", "oklch(60% 0.123 83)", "oklch(70% 0.123 83)", "oklch(85% 0.086 83)", "oklch(95% 0.086 83)"]
+      },
+      "verify-green": {
+        "role": "secondary",
+        "displayName": "Verify Green",
+        "canonical": "oklch(52.7% 0.137 150.1)",
+        "tonalRamp": ["oklch(20% 0.137 150)", "oklch(30% 0.137 150)", "oklch(40% 0.137 150)", "oklch(50% 0.137 150)", "oklch(60% 0.137 150)", "oklch(70% 0.137 150)", "oklch(85% 0.096 150)", "oklch(95% 0.096 150)"]
+      },
+      "strike-red": {
+        "role": "secondary",
+        "displayName": "Strike Red",
+        "canonical": "oklch(57.7% 0.215 27.3)",
+        "tonalRamp": ["oklch(20% 0.215 27)", "oklch(30% 0.215 27)", "oklch(40% 0.215 27)", "oklch(50% 0.215 27)", "oklch(60% 0.215 27)", "oklch(70% 0.215 27)", "oklch(85% 0.151 27)", "oklch(95% 0.151 27)"]
+      },
+      "ink-on-gold": {
+        "role": "neutral",
+        "displayName": "Ink on Gold",
+        "canonical": "oklch(14.2% 0.053 274.9)",
+        "tonalRamp": ["oklch(20% 0.053 275)", "oklch(30% 0.053 275)", "oklch(40% 0.053 275)", "oklch(50% 0.053 275)", "oklch(60% 0.053 275)", "oklch(70% 0.053 275)", "oklch(85% 0.037 275)", "oklch(95% 0.037 275)"]
+      },
+      "stage-white": {
+        "role": "neutral",
+        "displayName": "Stage White",
+        "canonical": "oklch(100% 0.000 89.9)",
+        "tonalRamp": ["oklch(20% 0 90)", "oklch(30% 0 90)", "oklch(40% 0 90)", "oklch(50% 0 90)", "oklch(60% 0 90)", "oklch(70% 0 90)", "oklch(85% 0 90)", "oklch(95% 0 90)"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Bitter Display", "purpose": "The JEOPARDY! wordmark and round banner only." },
+      "heading": { "displayName": "Bitter Heading", "purpose": "Winner names, Final category, clue-header titles." },
+      "clue": { "displayName": "Bitter Clue", "purpose": "Clue and Final clue body text, centered on the card." },
+      "value": { "displayName": "Oswald Value", "purpose": "Dollar values on tiles and running scores; tabular numerals." },
+      "label": { "displayName": "Oswald Label", "purpose": "Tracked uppercase section labels, chips, and top-bar wordmark." },
+      "body": { "displayName": "Inter Body", "purpose": "Interface copy, form inputs, buttons, and rule text." }
+    },
+    "shadows": [
+      { "name": "tile-rest", "value": "inset 0 2px 0 #ffffff44, inset 0 -3px 0 #00000066, 0 10px 30px #00000055", "purpose": "Playable dollar tile at rest." },
+      { "name": "tile-lift", "value": "inset 0 2px 0 #ffffff55, inset 0 -3px 0 #00000066, 0 18px 44px #00000088, 0 0 0 2px #ffcc57, 0 0 28px #ffcc5755", "purpose": "Tile hover / keyboard focus lift with gold ring." },
+      { "name": "round-glow", "value": "0 4px 24px #ffcc5766, inset 0 1px 0 #ffffff88", "purpose": "Gold buzz-band cue." },
+      { "name": "clue-panel", "value": "0 25px 50px -12px #00000080", "purpose": "Active clue card over the dimmed scrim." }
+    ],
+    "motion": [
+      { "name": "ease-stage", "value": "cubic-bezier(.16, 1, .3, 1)", "purpose": "Entrances and hover lifts (tile lift, clue flip, round banner, score pop)." },
+      { "name": "ease-ui", "value": "ease", "purpose": "Color and border transitions on controls (150ms)." },
+      { "name": "tile-in", "value": "500ms cubic-bezier(.16, 1, .3, 1) both, staggered 30–150ms", "purpose": "Board entrance; children fade/lift in sequence." },
+      { "name": "clue-in", "value": "450ms cubic-bezier(.16, 1, .3, 1) both", "purpose": "Clue card flip-in (rotateX 18deg + scale)." },
+      { "name": "band-glow", "value": "1600ms ease-in-out 3", "purpose": "Buzz band brightness pulse." },
+      { "name": "score-pop", "value": "450ms ease-out", "purpose": "Score delta pop (scale 1 → 1.22 → 1)." },
+      { "name": "reduced-motion", "value": "prefers-reduced-motion: reduce → all animations/transitions 0.01ms, parallax off", "purpose": "Accessibility fallback; state remains visible without motion." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "phone-short", "value": "max-height: 480px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Gold action that moves the show forward: Start Game, Reveal, Crown Winner, New Game, Save.",
+      "html": "<button class=\"ds-btn-primary\">START GAME — DISNEY ANIMATION</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 12px 32px; min-height: 48px; border: 0; border-radius: 12px; background: var(--j-gold, #ffcc57); color: #05061f; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 0.875rem; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; transition: background-color .15s ease, transform .12s ease; } .ds-btn-primary:hover:not(:disabled) { background: var(--j-gold-hi, #ffe08a); } .ds-btn-primary:active:not(:disabled) { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Supporting action or inactive top-bar tab: Skip to Final, Adjust Scores, Cancel, Help.",
+      "html": "<button class=\"ds-btn-ghost\">END ROUND — SKIP TO FINAL →</button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 8px 16px; min-height: 44px; border-radius: 9.6px; background: rgba(255,255,255,.10); color: #fff; border: 1px solid rgba(255,255,255,.22); font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; } .ds-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.38); } .ds-btn-ghost:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; } .ds-btn-ghost:disabled { opacity: 0.4; cursor: not-allowed; }"
+    },
+    {
+      "name": "Correct Button",
+      "kind": "button",
+      "refersTo": "button-correct",
+      "description": "Host verdict button awarding the clue value; pairs with a check icon and the word Correct.",
+      "html": "<button class=\"ds-btn-correct\">✓ Correct</button>",
+      "css": ".ds-btn-correct { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 8px 16px; min-height: 44px; border: 0; border-radius: 12px; background: var(--j-correct, #15803d); color: #fff; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 0.875rem; cursor: pointer; transition: background-color .15s ease, transform .12s ease; } .ds-btn-correct:hover { background: #166534; } .ds-btn-correct:active { transform: translateY(1px); } .ds-btn-correct:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; }"
+    },
+    {
+      "name": "Wrong Button",
+      "kind": "button",
+      "refersTo": "button-wrong",
+      "description": "Host verdict button deducting the clue value and locking out the player; pairs with an X icon and the word Wrong.",
+      "html": "<button class=\"ds-btn-wrong\">✕ Wrong</button>",
+      "css": ".ds-btn-wrong { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; padding: 8px 16px; min-height: 44px; border: 0; border-radius: 12px; background: var(--j-wrong, #dc2626); color: #fff; font-family: Inter, system-ui, sans-serif; font-weight: 700; font-size: 0.875rem; cursor: pointer; transition: background-color .15s ease, transform .12s ease; } .ds-btn-wrong:hover { background: #b91c1c; } .ds-btn-wrong:active { transform: translateY(1px); } .ds-btn-wrong:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; }"
+    },
+    {
+      "name": "Board Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "Signature dollar tile on the game board: blue gradient face, lit top edge, oversized gold Oswald value with hard black shadow.",
+      "html": "<button class=\"ds-tile\"><span class=\"ds-tile-value\">$600</span></button>",
+      "css": ".ds-tile { position: relative; display: flex; align-items: center; justify-content: center; padding: 8px 24px; min-height: 72px; width: 100%; border: 2px solid #02023a; border-radius: 12px; background: linear-gradient(180deg, #0b0bf5 0%, #060ce9 35%, #04049a 100%); box-shadow: inset 0 2px 0 #ffffff44, inset 0 -3px 0 #00000066, 0 10px 30px #00000055; cursor: pointer; transition: transform .18s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease; } .ds-tile:hover, .ds-tile:focus-visible { transform: perspective(600px) translateY(-5px) scale(1.04); box-shadow: inset 0 2px 0 #ffffff55, inset 0 -3px 0 #00000066, 0 18px 44px #00000088, 0 0 0 2px #ffcc57, 0 0 28px #ffcc5755; outline: none; z-index: 2; } .ds-tile-value { font-family: Oswald, Impact, sans-serif; font-weight: 600; font-size: 3.75rem; line-height: 1; color: #ffcc57; text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; }"
+    },
+    {
+      "name": "Clue Card",
+      "kind": "card",
+      "description": "Active clue stage: blue gradient panel with a 2px gold border and the clue in Bitter, centered for couch reading.",
+      "html": "<div class=\"ds-clue\"><div class=\"ds-clue-meta\"><span class=\"ds-clue-cat\">MICKEY &amp; FRIENDS</span><span class=\"ds-clue-val\">$200</span></div><p class=\"ds-clue-text\">Mickey's loyal pet dog who first appeared in 1930</p></div>",
+      "css": ".ds-clue { width: 100%; max-width: 56rem; border: 2px solid #ffcc57; border-radius: 16px; background: linear-gradient(180deg, #0d0df7, #03036e); box-shadow: 0 25px 50px -12px #00000080; overflow: hidden; } .ds-clue-meta { display: flex; align-items: center; gap: 0.75rem; padding: 12px 24px; background: rgba(0,0,0,.4); border-bottom: 1px solid rgba(255,255,255,.10); } .ds-clue-cat { font-family: Oswald, Impact, sans-serif; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.1em; color: #ffcc57; } .ds-clue-val { font-family: Oswald, Impact, sans-serif; font-size: 1.125rem; color: #fff; } .ds-clue-text { margin: 0; padding: 40px 40px; text-align: center; font-family: Bitter, Georgia, serif; font-weight: 600; font-size: 2.25rem; line-height: 1.35; color: #fff; overflow-wrap: anywhere; }"
+    },
+    {
+      "name": "Score Card",
+      "kind": "card",
+      "description": "Player scoreboard tile with color identity, buzzer keycap, tabular Oswald score, and textual status chips.",
+      "html": "<div class=\"ds-score\"><div class=\"ds-score-top\"><span class=\"ds-score-dot\">P</span><span class=\"ds-score-name\">Player 1</span><kbd class=\"ds-score-key\">A</kbd></div><div class=\"ds-score-value\">$1,200</div><span class=\"ds-score-chip\">LEADER</span></div>",
+      "css": ".ds-score { position: relative; padding: 10px 12px; border: 1px solid rgba(255,255,255,.15); border-radius: 12px; background: rgba(0,0,0,.40); min-width: 12rem; } .ds-score-top { display: flex; align-items: center; gap: 0.5rem; } .ds-score-dot { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 999px; background: #fb7185; color: #04061f; font-family: Inter, sans-serif; font-size: 10px; font-weight: 700; } .ds-score-name { font-family: Inter, sans-serif; font-size: 0.875rem; font-weight: 600; color: #fff; } .ds-score-key { margin-left: auto; padding: 2px 8px; border-radius: 6px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.20); color: #fff; font-family: ui-monospace, monospace; font-size: 0.75rem; font-weight: 700; } .ds-score-value { margin-top: 4px; font-family: Oswald, Impact, sans-serif; font-size: 2.25rem; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; } .ds-score-chip { display: inline-block; margin-top: 4px; padding: 1px 6px; border: 1px solid #ffcc5766; border-radius: 4px; color: #ffcc57; font-family: Inter, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.1em; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "filter-chip",
+      "description": "Board tag filter in Setup: pill with low-emphasis fill, selected state flips to solid gold with black text.",
+      "html": "<button class=\"ds-chip\"><span>#disney</span></button><button class=\"ds-chip ds-chip-active\">All</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.10); color: #fff; font-family: Inter, sans-serif; font-size: 0.75rem; font-weight: 700; cursor: pointer; } .ds-chip:hover { background: rgba(255,255,255,.18); } .ds-chip:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; } .ds-chip-active { background: #ffcc57; border-color: #ffcc57; color: #000; }"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Search / filter field sitting behind a leading icon; dark translucent fill with hairline border and gold focus outline.",
+      "html": "<div class=\"ds-input-wrap\"><input class=\"ds-input\" type=\"search\" aria-label=\"Search boards\" placeholder=\"Search boards...\" /></div>",
+      "css": ".ds-input-wrap { width: 100%; max-width: 24rem; } .ds-input { width: 100%; box-sizing: border-box; padding: 8px 12px 8px 36px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.10); color: #fff; font-family: Inter, system-ui, sans-serif; font-size: 0.875rem; } .ds-input::placeholder { color: rgba(255,255,255,.65); } .ds-input:focus-visible { outline: 3px solid #ffcc57; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lit Studio Stage",
+    "overview": "The interface is a quiz-show soundstage shrunk into a living room: midnight-indigo walls, a saturated studio-blue playing field, and a single spotlight gold reserved for money, answers, and the one action that moves the show forward. It should read from a couch before anyone touches anything — huge dollar values, clear category headers, and a board that fills the stage rather than floating in it.\n\nDrama is paced, not decorated. Tiles lift under a gold ring, clues land with a single flip, the round banner takes over the frame, and scores pop when the host marks a verdict. Everything else stays quiet: flat tonal panels with hairline borders, no glass, no chrome. The tone is a confident, warm host — showtime with a family-game-night smile, never an arcade cabinet and never a SaaS dashboard.",
+    "keyCharacteristics": [
+      "Couch-first scale: values and clue text are sized in vw/dvh so the board fits one shared screen at TV, laptop, and phone widths.",
+      "One accent discipline: spotlight gold marks money, answers, focus, and primary action; studio blue carries the playfield; white carries reading copy.",
+      "Lit, not glassy: depth comes from inset highlights, dark bottom edges, and cast shadows on physical surfaces, not from backdrop blur.",
+      "Show cues over ambient motion: every animation marks a beat in the game (tile entrance, clue flip, score pop, round banner, buzz band).",
+      "Host-tool precision: dense host controls stay ≥44px, announce state in text as well as color, and resolve in one click."
+    ],
+    "rules": [
+      { "name": "The Two-Color Stage Rule", "body": "Blue is the set and gold is the light. Gold never covers a large surface, and gold is never spent on decoration when a white/10 tint or hairline will do. If everything glows, nothing does.", "section": "colors" },
+      { "name": "The Announcer Rule", "body": "Oswald facts (labels, values) never mix with Bitter sentences inside one element; Inter never appears at display size. When a new surface needs a title, choose the voice by role — heading, value, or label — rather than by size alone.", "section": "typography" },
+      { "name": "The Lit-Set Rule", "body": "If an element is not something a contestant can pick up or a card currently in play, it stays flat and tonal. No decorative blur, no glass panels, no floating droplets. Gold glow is a state, not a resting surface.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep dollar values and clue text scaled from viewport units (min(3.8vw, 5.6dvh, 4rem) for tile values) so a 1920×1080 TV and a 390px phone both read from the couch.",
+      "Do reserve spotlight gold for money, answers, focus, and the one primary action; use white/10 tints and white/10–white/15 hairlines for every other separation.",
+      "Do state game status in words as well as color: LEADER, TIED LEAD, BELOW ZERO, BUZZED, LOCKED OUT, ✓/✗ buttons, \"Answer — visible to players\".",
+      "Do serve fonts locally (already in web/public/fonts) so the show never depends on a network request; keep font-display: swap.",
+      "Do honor prefers-reduced-motion (global animation/transition collapse and parallax off) and skip pointer parallax on coarse pointers.",
+      "Do keep touch targets at least 44px for host and game controls (min-h-11, min-h-12, .tap44) and preserve keyboard escape paths (Esc closes, focus returns to the invocation trigger)."
+    ],
+    "donts": [
+      "Don't introduce generic SaaS surfaces — no left sidebar, no stat-card dashboards, no white cards on gray, no purple gradients, no identical icon-card grids.",
+      "Don't use Blur/backdrop-filter glass panels or gradient text; emphasis comes from weight, size, and the gold/blue contrast.",
+      "Don't set Inter at display sizes or Oswald for sentences; the announcer voice is Bitter, the money/label voice is Oswald, and Inter stays in body copy.",
+      "Don't let color alone carry a game state; a verdict must include a word, icon, or label.",
+      "Don't replace authored SVG icons with emoji or a second icon library.",
+      "Don't add ambient looping decoration beyond the authored cues (tile entrance, clue flip, round banner, score pop, buzz band); no background video, no flickering neon, no particle fields.",
+      "Don't animate layout properties; transforms, opacity, colors, and shadows only, with exponential ease-out (cubic-bezier(.16, 1, .3, 1) or equivalent)."
+    ]
+  }
+}

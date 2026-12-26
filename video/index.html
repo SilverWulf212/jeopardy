@@ -74,13 +74,6 @@
       #flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
         background: radial-gradient(900px 500px at 50% 50%, #fff8dc, #ffcc57 55%, transparent 78%); }
 
-      /* ---------- captions ---------- */
-      .cap { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; z-index: 3; }
-      .cap-pill { display: inline-flex; align-items: center; gap: 16px; max-width: 1620px; padding: 15px 36px 16px;
-        border-radius: 999px; background: rgba(1, 2, 34, 0.86); border: 1.5px solid rgba(255, 204, 87, 0.42);
-        box-shadow: 0 18px 40px rgba(0, 0, 10, 0.55), inset 0 1px 0 #ffffff1c; font-weight: 500; font-size: 33px; line-height: 1.2; color: #fff; }
-      .cap-pill .spark { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 16px var(--gold); flex: none; }
-
       /* ---------- scene shared ---------- */
       .eyebrow { font-family: var(--value); font-weight: 600; font-size: 22px; letter-spacing: 0.26em; color: var(--gold); text-transform: uppercase; }
       .step-badge { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 10px; border-radius: 999px;
@@ -323,9 +316,6 @@
             <span class="dur">Setup · Buzzers · Scoring · Final</span>
           </div>
         </div>
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s1-cap"><span class="spark"></span><span>Welcome to game night. Here's how to play Jeopardy.</span></div>
-        </div>
       </section>
 
       <!-- 2 · Setup -->
@@ -386,9 +376,6 @@
             </div>
           </div>
         </div>
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s2-cap"><span class="spark"></span><span>Add two to four players, give each a buzzer key, then pick a board.</span></div>
-        </div>
       </section>
 
       <!-- 3 · Play a clue -->
@@ -427,9 +414,6 @@
         </div>
         <div class="buzzed-chip" id="s3-buzzed"><span class="dot"></span><span>Player 1 buzzed in</span></div>
 
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s3-cap"><span class="spark"></span><span>Tap a dollar tile, read the clue aloud, and buzz in.</span></div>
-        </div>
       </section>
 
       <!-- 4 · Scoring + steal -->
@@ -474,9 +458,6 @@
         </div>
         <svg class="steal-arrow" id="s4-arrow" viewBox="0 0 220 70"><path d="M8 46 C60 8, 150 8, 208 44 M188 20 L210 45 L180 52"/></svg>
 
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s4-cap"><span class="spark"></span><span>Correct adds the value. Wrong subtracts it and locks that player out.</span></div>
-        </div>
       </section>
 
       <!-- 5 · Daily Double -->
@@ -518,9 +499,6 @@
           </div>
         </div>
 
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s5-cap"><span class="spark"></span><span>On a Daily Double, wager up to the player's score or the round maximum.</span></div>
-        </div>
       </section>
 
       <!-- 6 · Final Jeopardy -->
@@ -586,9 +564,6 @@
           </div>
         </div>
 
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s6-cap"><span class="spark"></span><span>Lock Final wagers, reveal the clue, and mark each player right or wrong.</span></div>
-        </div>
       </section>
 
       <!-- 7 · End card -->
@@ -616,9 +591,6 @@
           <h2 id="s7-title" class="gold-text">Game on!</h2>
           <div class="winner-line" id="s7-win">Rematch or pick a new board — <span>setup takes seconds.</span></div>
           <div class="url" id="s7-url"><span class="dot"></span>jeopardy.silverwulf.com</div>
-        </div>
-        <div class="cap" data-layout-allow-caption-zone>
-          <div class="cap-pill" id="s7-cap"><span class="spark"></span><span>Crown the winner. Game on!</span></div>
         </div>
       </section>
 
@@ -655,13 +627,11 @@
       gsap.set(["#s1-kicker", "#s1-sub", "#s1-pill"], { opacity: 0 });
       gsap.set("#s1-title", { opacity: 0 });
       gsap.set(".tile-chip", { opacity: 0 });
-      gsap.set("#s1-cap", { opacity: 0, y: 16 });
 
       fadeIn("#s1-kicker", 0.12, 0.5, 18);
       tl.fromTo("#s1-title", { opacity: 0, scale: 0.82, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.85, ease: "expo.out" }, 0.24);
       fadeIn("#s1-sub", 0.82, 0.5, 24);
       fadeIn("#s1-pill", 1.1, 0.5, 20);
-      fadeIn("#s1-cap", 0.35, 0.4, 14);
 
       const chips = [
         ["#t1", 0.08, 0.9, -8], ["#t2", 0.2, 1.1, 30], ["#t3", 0.14, 0.95, 8],
@@ -672,7 +642,7 @@
         tl.to(sel, { y: rot > 0 ? -16 : 16, duration: 2.4, ease: "sine.inOut" }, t + dur);
       }
       to("#s1-title", { scale: 1.035, duration: 3.0, ease: "none" }, 0.9);
-      to(["#s1-kicker", "#s1-sub", "#s1-pill", "#s1-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 3.42);
+      to(["#s1-kicker", "#s1-sub", "#s1-pill"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 3.42);
 
       // ================= SCENE 2 · setup (3.7 – 8.2) =================
       gsap.set(["#s2-h1", "#s2-h2", "#s2-boards"], { opacity: 0 });
@@ -680,7 +650,6 @@
       gsap.set(["#s2-k1", "#s2-k2", "#s2-k3"], { scale: 1 });
       gsap.set("#s2-board-sel", { borderColor: "#ffffff16", boxShadow: "none" });
       gsap.set(".sel-chip", { opacity: 0, y: 10, scale: 0.8 });
-      gsap.set("#s2-cap", { opacity: 0, y: 16 });
 
       fadeIn("#s2-h1", 3.86, 0.4, 16);
       tl.fromTo("#s2-p1", { opacity: 0, x: -46 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.02);
@@ -693,8 +662,7 @@
       tl.fromTo("#s2-boards", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 6.58);
       tl.to("#s2-board-sel", { backgroundColor: "#0b12f3", borderColor: "#ffcc57", duration: 0.3, ease: "power2.out" }, 7.05);
       tl.fromTo(".sel-chip", { opacity: 0, y: 10, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(2)" }, 7.18);
-      fadeIn("#s2-cap", 3.95, 0.4, 14);
-      to(["#s2-h1", "#s2-p1", "#s2-p2", "#s2-p3", "#s2-h2", "#s2-boards", "#s2-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 7.96);
+      to(["#s2-h1", "#s2-p1", "#s2-p2", "#s2-p3", "#s2-h2", "#s2-boards"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 7.96);
 
       // ================= SCENE 3 · play a clue (8.2 – 12.0) =================
       gsap.set(["#s3-head", "#s3-board"], { opacity: 0 });
@@ -704,7 +672,6 @@
       gsap.set("#s3-keys .k", { backgroundColor: "#01022b", color: "#ffcc57", scale: 1 });
       gsap.set("#s3-band", { scaleY: 0.2, opacity: 0, transformOrigin: "50% 100%" });
       gsap.set("#s3-picked", { borderColor: "#ffcc57" });
-      gsap.set("#s3-cap", { opacity: 0, y: 16 });
 
       fadeIn("#s3-head", 8.28, 0.4, 16);
       tl.fromTo("#s3-board", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, 8.34);
@@ -716,11 +683,10 @@
       set("#s3-ka", { backgroundColor: "#ffffff", color: "#01022b" }, 10.52);
       tl.to("#s3-ka", { scale: 1.22, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" }, 10.52);
       tl.fromTo("#s3-buzzed", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 10.66);
-      fadeIn("#s3-cap", 8.45, 0.4, 14);
-      to(["#s3-head", "#s3-board", "#s3-card", "#s3-buzzed", "#s3-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 11.76);
+      to(["#s3-head", "#s3-board", "#s3-card", "#s3-buzzed"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 11.76);
 
       // ================= SCENE 4 · scoring (12.0 – 16.8) =================
-      gsap.set(["#s4-head", "#s4-cap"], { opacity: 0 });
+      gsap.set("#s4-head", { opacity: 0 });
       gsap.set(".sc-card", { opacity: 0, y: 44 });
       gsap.set("#s4-s1-new", { opacity: 0 }); gsap.set("#s4-s2-new", { opacity: 0 });
       gsap.set(["#s4-d1", "#s4-d2"], { opacity: 0, scale: 0.7 });
@@ -740,7 +706,6 @@
       tl.fromTo("#s4-c1", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.2);
       tl.fromTo("#s4-c2", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.32);
       tl.fromTo("#s4-c3", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.44);
-      fadeIn("#s4-cap", 12.25, 0.4, 14);
 
       // correct on player 1
       tl.to("#s4-c1", { borderColor: "#4ade80", boxShadow: "0 0 0 3px #4ade8055, 0 24px 60px #14532d99", duration: 0.3, ease: "power2.out" }, 12.62);
@@ -767,7 +732,7 @@
       set("#s4-k3", { backgroundColor: "#ffcc57", color: "#01022b" }, 15.2);
       tl.to("#s4-k3", { scale: 1.18, duration: 0.16, yoyo: true, repeat: 1 }, 15.2);
       tl.fromTo("#s4-arrow", { opacity: 0, x: -20 }, { opacity: 0.95, x: 0, duration: 0.4, ease: "expo.out" }, 15.26);
-      to(["#s4-head", "#s4-c1", "#s4-c2", "#s4-c3", "#s4-arrow", "#s4-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 16.56);
+      to(["#s4-head", "#s4-c1", "#s4-c2", "#s4-c3", "#s4-arrow"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 16.56);
 
       // ================= SCENE 5 · daily double (16.8 – 22.05) =================
       gsap.set(["#s5-head", "#s5-wager"], { opacity: 0 });
@@ -776,12 +741,10 @@
       gsap.set("#s5-answer", { opacity: 0, scale: 0.85 });
       gsap.set("#s5-lock", { scale: 1 });
       gsap.set("#s5-input", { scale: 1 });
-      gsap.set("#s5-cap", { opacity: 0, y: 16 });
 
       fadeIn("#s5-head", 16.9, 0.45, 22);
       tl.to("#s5-rays", { rotation: 26, duration: 5.3, ease: "none" }, 16.8);
       tl.fromTo("#s5-wager", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 17.05);
-      fadeIn("#s5-cap", 17.05, 0.4, 14);
       // wager picks up
       tl.fromTo("#s5-input", { scale: 0.94 }, { scale: 1.02, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, 17.7);
       tl.to("#s5-quick .qbtn.max", { backgroundColor: "#ffcc57", color: "#01022b", duration: 0.2, yoyo: true, repeat: 1 }, 18.25);
@@ -792,7 +755,7 @@
       tl.fromTo("#s5-clue", { opacity: 0, x: 120, rotation: 1.6 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "expo.out" }, 19.42);
       tl.fromTo("#s5-answer", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(2)" }, 20.5);
       tl.to("#s5-clue", { boxShadow: "0 0 0 4px #ffcc5777, 0 34px 90px #ffcc5766", duration: 0.4, yoyo: true, repeat: 1 }, 20.5);
-      to(["#s5-head", "#s5-clue", "#s5-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 21.81);
+      to(["#s5-head", "#s5-clue"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 21.81);
 
       // ================= SCENE 6 · final jeopardy (22.05 – 27.45) =================
       gsap.set(["#s6-head", "#s6-left", "#s6-lock", "#s6-clue"], { opacity: 0 });
@@ -805,11 +768,9 @@
       gsap.set(["#s6-r1", "#s6-r2", "#s6-r3"], { borderColor: "#ffffff1e" });
       gsap.set("#s6-answer", { opacity: 0, scale: 0.86 });
       gsap.set("#s6-lock", { scale: 1 });
-      gsap.set("#s6-cap", { opacity: 0, y: 16 });
 
       fadeIn("#s6-head", 22.14, 0.4, 16);
       tl.fromTo("#s6-left", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 22.2);
-      fadeIn("#s6-cap", 22.3, 0.4, 14);
       // wagers lock in
       tl.fromTo("#s6-w1", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 22.46);
       tl.fromTo("#s6-w2", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 22.7);
@@ -836,16 +797,15 @@
       tl.fromTo("#s6-m3", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.52);
       to("#s6-sc3-old", { opacity: 0, duration: 0.2 }, 25.58);
       tl.fromTo("#s6-sc3-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.68);
-      to(["#s6-head", "#s6-left", "#s6-clue", "#s6-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 27.22);
+      to(["#s6-head", "#s6-left", "#s6-clue"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 27.22);
 
       // ================= SCENE 7 · end card (27.45 – 30.0) =================
-      gsap.set(["#s7-crown", "#s7-eye", "#s7-title", "#s7-win", "#s7-url", "#s7-cap"], { opacity: 0 });
+      gsap.set(["#s7-crown", "#s7-eye", "#s7-title", "#s7-win", "#s7-url"], { opacity: 0 });
       fadeIn("#s7-crown", 27.52, 0.45, -40);
       fadeIn("#s7-eye", 27.68, 0.35, 14);
       tl.fromTo("#s7-title", { opacity: 0, scale: 0.84, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "expo.out" }, 27.8);
       fadeIn("#s7-win", 27.96, 0.4, 18);
       fadeIn("#s7-url", 28.08, 0.4, 16);
-      fadeIn("#s7-cap", 27.75, 0.4, 14);
       tl.to("#s7-crown", { y: -8, duration: 1.8, ease: "sine.inOut" }, 28.0);
 
       window.__timelines = window.__timelines || {};

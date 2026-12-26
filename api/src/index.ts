@@ -5,7 +5,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import { z } from "zod";
-import { timingSafeEqual } from "crypto";
+import { createHash, randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { pool, query } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -61,6 +61,26 @@ function requireAdmin(req: any, res: any, next: any) {
   }
   if (tokenMatches(req.headers["x-admin-token"])) return next();
   res.status(401).json({ error: "admin token required" });
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUuid = (v: unknown): v is string => typeof v === "string" && UUID_RE.test(v);
+
+/** Fixed-window in-memory limiter. Returns true while the caller is under the limit. */
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+function underRateLimit(scope: string, key: string, max: number, windowMs: number): boolean {
+  const now = Date.now();
+  if (rateBuckets.size > 4000) {
+    for (const [k, v] of rateBuckets) if (v.resetAt <= now) rateBuckets.delete(k);
+  }
+  const k = `${scope}:${key}`;
+  const cur = rateBuckets.get(k);
+  if (!cur || cur.resetAt <= now) {
+    rateBuckets.set(k, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  cur.count += 1;
+  return cur.count <= max;
 }
 
 app.get("/api/tags", asyncHandler(async (_req: any, res: any) => {
@@ -161,6 +181,7 @@ app.get("/api/boards", asyncHandler(async (req: any, res: any) => {
 }));
 
 app.get("/api/boards/:id", asyncHandler(async (req: any, res: any) => {
+  if (!isUuid(req.params.id)) return res.status(404).json({ error: "board not found" });
   const boards = await query("SELECT * FROM boards WHERE id=$1", [req.params.id]);
   if (!boards.length) return res.status(404).json({ error: "board not found" });
   const board = boards[0] as any;
@@ -207,6 +228,7 @@ app.post("/api/boards", requireAdmin, asyncHandler(async (req: any, res: any) =>
 }));
 
 app.put("/api/boards/:id", requireAdmin, asyncHandler(async (req: any, res: any, next: any) => {
+  if (!isUuid(req.params.id)) return res.status(404).json({ error: "board not found" });
   const b = BoardSchema.parse(req.body);
   const client = await pool.connect();
   try {
@@ -248,7 +270,147 @@ app.put("/api/boards/:id", requireAdmin, asyncHandler(async (req: any, res: any,
 }));
 
 app.delete("/api/boards/:id", requireAdmin, asyncHandler(async (req: any, res: any) => {
+  if (!isUuid(req.params.id)) return res.status(404).json({ error: "board not found" });
   await query("DELETE FROM boards WHERE id=$1", [req.params.id]);
+  res.json({ ok: true });
+}));
+
+// ---------- voice host proxy (optional CPU sidecar: Parakeet STT + Kokoro TTS) ----------
+const VOICE_HOST_URL = (process.env.VOICE_HOST_URL ?? "").replace(/\/$/, "");
+const voiceTimeout = (ms: number) => (typeof AbortSignal !== "undefined" && "timeout" in AbortSignal ? AbortSignal.timeout(ms) : undefined);
+
+app.get("/api/voice/status", asyncHandler(async (_req: any, res: any) => {
+  if (!VOICE_HOST_URL) return res.json({ available: false, stt: false, tts: false });
+  try {
+    const r = await fetch(`${VOICE_HOST_URL}/health`, { signal: voiceTimeout(2500) });
+    if (!r.ok) return res.json({ available: false, stt: false, tts: false });
+    const data: any = await r.json().catch(() => ({}));
+    res.json({ available: !!data.ok, stt: !!data.stt, tts: !!data.tts });
+  } catch {
+    res.json({ available: false, stt: false, tts: false });
+  }
+}));
+
+let ttsActive = 0;
+let sttActive = 0;
+const VOICE_MAX_ACTIVE = 2;
+
+app.post("/api/voice/tts", asyncHandler(async (req: any, res: any) => {
+  if (!VOICE_HOST_URL) return res.status(503).json({ error: "voice host not configured" });
+  if (!underRateLimit("tts", String(req.ip ?? "unknown"), 30, 60_000)) {
+    return res.status(429).json({ error: "too many voice requests, slow down" });
+  }
+  const { text, voice, speed } = req.body ?? {};
+  if (typeof text !== "string" || !text.trim()) return res.status(400).json({ error: "text required" });
+  if (text.length > 800) return res.status(400).json({ error: "text too long" });
+  if (ttsActive >= VOICE_MAX_ACTIVE) return res.status(429).json({ error: "voice host is busy, try again" });
+  ttsActive += 1;
+  try {
+    const r = await fetch(`${VOICE_HOST_URL}/tts`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice, speed }),
+      signal: voiceTimeout(45000),
+    });
+    if (!r.ok) return res.status(502).json({ error: "tts failed" });
+    const buf = Buffer.from(await r.arrayBuffer());
+    res.setHeader("Content-Type", r.headers.get("content-type") ?? "audio/wav");
+    res.setHeader("Cache-Control", "no-store");
+    res.send(buf);
+  } catch {
+    res.status(502).json({ error: "tts unavailable" });
+  } finally {
+    ttsActive -= 1;
+  }
+}));
+
+app.post("/api/voice/stt", express.raw({ type: ["audio/*", "application/octet-stream"], limit: "3mb" }), asyncHandler(async (req: any, res: any) => {
+  if (!VOICE_HOST_URL) return res.status(503).json({ error: "voice host not configured" });
+  if (!underRateLimit("stt", String(req.ip ?? "unknown"), 30, 60_000)) {
+    return res.status(429).json({ error: "too many voice requests, slow down" });
+  }
+  const body = req.body;
+  if (!Buffer.isBuffer(body) || body.length === 0) return res.status(400).json({ error: "audio required" });
+  if (sttActive >= VOICE_MAX_ACTIVE) return res.status(429).json({ error: "voice host is busy, try again" });
+  sttActive += 1;
+  try {
+    const r = await fetch(`${VOICE_HOST_URL}/stt`, {
+      method: "POST",
+      headers: { "Content-Type": req.headers["content-type"] || "audio/webm" },
+      body,
+      signal: voiceTimeout(30000),
+    });
+    if (!r.ok) return res.status(502).json({ error: "stt failed" });
+    const data: any = await r.json().catch(() => ({}));
+    res.json({ text: typeof data.text === "string" ? data.text : "" });
+  } catch {
+    res.status(502).json({ error: "stt unavailable" });
+  } finally {
+    sttActive -= 1;
+  }
+}));
+
+// ---------- host key lock (optional per-board PIN for the phone answer key) ----------
+// PINs are stored as salted scrypt hashes. Setting/clearing a PIN requires the admin token;
+// checking status and unlocking are public (the unlock endpoint is rate-limited per IP+board).
+const legacyPinHash = (boardId: string, pin: string) =>
+  createHash("sha256").update(`jeopardy-host:${boardId}:${pin}`).digest("hex");
+function makePinHash(pin: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(pin, Buffer.from(salt, "hex"), 32).toString("hex");
+  return `${salt}:${hash}`;
+}
+function verifyPinHash(stored: string, boardId: string, pin: string): boolean {
+  if (stored.includes(":")) {
+    const [salt, hash] = stored.split(":");
+    if (!salt || !hash) return false;
+    const given = scryptSync(pin, Buffer.from(salt, "hex"), 32);
+    const expected = Buffer.from(hash, "hex");
+    return given.length === expected.length && timingSafeEqual(given, expected);
+  }
+  const given = legacyPinHash(boardId, pin);
+  return given.length === stored.length && timingSafeEqual(Buffer.from(given), Buffer.from(stored));
+}
+const PinBody = z.object({ pin: z.string().regex(/^\d{4,8}$/) });
+
+app.get("/api/host-lock/:boardId", asyncHandler(async (req: any, res: any) => {
+  if (!isUuid(req.params.boardId)) return res.status(400).json({ error: "invalid board id" });
+  const rows = await query("SELECT 1 FROM host_locks WHERE board_id=$1", [req.params.boardId]);
+  res.json({ locked: rows.length > 0 });
+}));
+
+app.put("/api/host-lock/:boardId", requireAdmin, asyncHandler(async (req: any, res: any) => {
+  if (!isUuid(req.params.boardId)) return res.status(400).json({ error: "invalid board id" });
+  const board = await query("SELECT id FROM boards WHERE id=$1", [req.params.boardId]);
+  if (!board.length) return res.status(404).json({ error: "board not found" });
+  const raw = req.body?.pin;
+  if (raw === "" || raw === null || raw === undefined) {
+    await query("DELETE FROM host_locks WHERE board_id=$1", [req.params.boardId]);
+    return res.json({ ok: true, locked: false });
+  }
+  const parsed = PinBody.safeParse({ pin: raw });
+  if (!parsed.success) return res.status(400).json({ error: "PIN must be 4-8 digits" });
+  await query(
+    `INSERT INTO host_locks (board_id, pin_hash) VALUES ($1,$2)
+     ON CONFLICT (board_id) DO UPDATE SET pin_hash=EXCLUDED.pin_hash, updated_at=now()`,
+    [req.params.boardId, makePinHash(parsed.data.pin)]
+  );
+  res.json({ ok: true, locked: true });
+}));
+
+app.post("/api/host-lock/:boardId/unlock", asyncHandler(async (req: any, res: any) => {
+  if (!isUuid(req.params.boardId)) return res.status(400).json({ error: "invalid board id" });
+  const key = `${String(req.ip ?? "unknown")}:${req.params.boardId}`;
+  // Reserve an attempt BEFORE any await so parallel guesses cannot race past the limit.
+  if (!underRateLimit("pin", key, 15, 60_000)) {
+    return res.status(429).json({ ok: false, error: "too many attempts, wait a minute" });
+  }
+  const rows = await query("SELECT pin_hash FROM host_locks WHERE board_id=$1", [req.params.boardId]);
+  if (!rows.length) return res.json({ ok: true });
+  const pin = typeof req.body?.pin === "string" ? req.body.pin : "";
+  const ok = pin.length <= 32 && verifyPinHash(String(rows[0].pin_hash), req.params.boardId, pin);
+  if (!ok) return res.json({ ok: false });
+  rateBuckets.delete(`pin:${key}`);
   res.json({ ok: true });
 }));
 
@@ -272,7 +434,9 @@ if (staticDir) {
   app.use("/assets", express.static(staticDir + "/assets", { maxAge: "1y", immutable: true }));
   app.use(express.static(staticDir, {
     index: false, maxAge: "1h",
-    setHeaders: (res, p) => { if (p.endsWith("built-at.txt")) res.set("Cache-Control", "no-store"); },
+    setHeaders: (res, p) => {
+      if (p.endsWith("index.html") || p.endsWith("built-at.txt")) res.set("Cache-Control", "no-store");
+    },
   }));
   app.get("*", (_req, res) => {
     res.set("Cache-Control", "no-store");
@@ -284,9 +448,12 @@ if (staticDir) {
 
 // ---------- error + boot ----------
 app.use((err: any, _req: any, res: any, _next: any) => {
-  console.error(err);
   if (err?.name === "ZodError") return res.status(400).json({ error: "validation", details: err.issues });
+  const status = Number(err?.status ?? err?.statusCode);
+  if (status === 413 || err?.type === "entity.too.large") return res.status(413).json({ error: "payload too large" });
+  if (status === 400 || err?.type === "entity.parse.failed") return res.status(400).json({ error: "invalid request" });
   if (String(err?.message ?? "").includes("duplicate")) return res.status(409).json({ error: "duplicate" });
+  console.error(err);
   res.status(500).json({ error: "internal" });
 });
 
@@ -305,6 +472,10 @@ async function waitForDb(retries = 20) {
   }
   console.error("[db] could not connect — API will still boot, /api/health will fail");
 }
-
 await waitForDb();
+try {
+  await pool.query("CREATE TABLE IF NOT EXISTS host_locks (board_id UUID PRIMARY KEY REFERENCES boards(id) ON DELETE CASCADE, pin_hash TEXT NOT NULL, updated_at TIMESTAMPTZ DEFAULT now())");
+} catch (e) {
+  console.error("[db] host_locks table unavailable", e);
+}
 app.listen(PORT, () => console.log(`[api] listening on :${PORT}`));

@@ -18,29 +18,37 @@ INSERT INTO categories (title, description, tags) VALUES
   ('THE FOUNDERS','Builders of Hogwarts school','{harry-potter}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'THE BOY WHO LIVED', 'HOGWARTS HOUSES', 'SPELLS & CHARMS', 'MAGICAL CREATURES',
+  'QUIDDITCH', 'POTIONS & PLANTS', 'HORCRUXES', 'DEATHLY HALLOWS', 'DEATH EATERS',
+  'HOGWARTS PROFESSORS', 'MAGICAL PLACES', 'THE TRIWIZARD TOURNAMENT',
+  'THE FOUNDERS'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',200,'The Dursley home where Harry slept in a cupboard is number four on this street','What is 4 Privet Drive?',false),
-((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',400,'This red haired youngest Weasley son is Harry best friend','Who is Ron Weasley?',false),
+((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',400,'This red-haired youngest son in his family is Harry''s best friend','Who is Ron Weasley?',false),
 ((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',600,'This loyal house elf is freed when Harry hides a sock in a diary','Who is Dobby?',false),
-((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',800,'Harry Patronus takes the form of this male deer','What is a stag?',false),
-((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',1000,'This is Harry middle name shared with his father','What is James?',false);
+((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',800,'Harry''s Patronus takes the form of this male deer','What is a stag?',false),
+((SELECT id FROM categories WHERE title='THE BOY WHO LIVED'),'jeopardy',1000,'This is Harry''s middle name shared with his father','What is James?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',200,'Harry Ron and Hermione belong to this lion house known for bravery','What is Gryffindor?',false),
 ((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',400,'Draco Malfoy belongs to this serpent house known for ambition','What is Slytherin?',false),
 ((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',600,'Cedric Diggory belongs to this badger house known for loyalty','What is Hufflepuff?',false),
 ((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',800,'Luna Lovegood belongs to this eagle house known for wit','What is Ravenclaw?',false),
-((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',1000,'This jolly ghost called the Fat Friar haunts the Hufflepuff tables','Who is the Fat Friar?',false);
+((SELECT id FROM categories WHERE title='HOGWARTS HOUSES'),'jeopardy',1000,'This jolly ghost haunts the Hufflepuff tables at Hogwarts','Who is the Fat Friar?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',200,'Say Wingardium Leviosa to cast this lifting charm','What is Wingardium Leviosa?',false),
-((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',400,'Harry signature disarming spell that knocks wands away','What is Expelliarmus?',false),
-((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',600,'Say Expecto Patronum to summon this silver guardian','What is Expecto Patronum?',false),
+((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',200,'Say Wingardium Leviosa to cast this spell that makes objects float','What is the Levitation Charm?',false),
+((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',400,'Harry''s signature disarming spell that knocks wands away','What is Expelliarmus?',false),
+((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',600,'Say Expecto Patronum to summon this silver guardian','What is a Patronus?',false),
 ((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',800,'This killing curse flashes green light and cannot be blocked','What is Avada Kedavra?',false),
 ((SELECT id FROM categories WHERE title='SPELLS & CHARMS'),'jeopardy',1000,'Snape invented this slashing curse used on Draco in a school bathroom','What is Sectumsempra?',true);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='MAGICAL CREATURES'),'jeopardy',200,'Hagrid three headed guard dog at the trapdoor is called this','Who is Fluffy?',false),
+((SELECT id FROM categories WHERE title='MAGICAL CREATURES'),'jeopardy',200,'Hagrid''s three-headed guard dog at the trapdoor is called this','Who is Fluffy?',false),
 ((SELECT id FROM categories WHERE title='MAGICAL CREATURES'),'jeopardy',400,'This giant talking spider lives in the Forbidden Forest with many children','Who is Aragog?',false),
 ((SELECT id FROM categories WHERE title='MAGICAL CREATURES'),'jeopardy',600,'This noble centaur carries Harry to safety in the Forbidden Forest','Who is Firenze?',false),
 ((SELECT id FROM categories WHERE title='MAGICAL CREATURES'),'jeopardy',800,'The Hungarian Horntail that Harry faces in the tournament is this beast','What is a dragon?',false),
@@ -61,25 +69,25 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='POTIONS & PLANTS'),'jeopardy',1000,'This stone from a goat stomach is a cure for most poisons','What is a bezoar?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='HORCRUXES'),'double',400,'Lucius Malfoy slips this diary Horcrux to Ginny Weasley','What is the Riddle diary?',false),
-((SELECT id FROM categories WHERE title='HORCRUXES'),'double',800,'Dumbledore cursed hand came from this ring Horcrux of the Gaunt family','What is the Gaunt ring?',false),
-((SELECT id FROM categories WHERE title='HORCRUXES'),'double',1200,'Umbridge wore this locket Horcrux stolen from the Black house','What is the Slytherin locket?',false),
-((SELECT id FROM categories WHERE title='HORCRUXES'),'double',1600,'This cup Horcrux from a Hufflepuff founder hid in a Gringotts vault','What is the Hufflepuff cup?',true),
+((SELECT id FROM categories WHERE title='HORCRUXES'),'double',400,'Lucius Malfoy slips this Horcrux into Ginny Weasley''s cauldron at Flourish and Blotts','What is the Riddle diary?',false),
+((SELECT id FROM categories WHERE title='HORCRUXES'),'double',800,'Dumbledore''s cursed hand came from this Horcrux hidden in the Gaunt family''s shack','What is the Gaunt ring?',false),
+((SELECT id FROM categories WHERE title='HORCRUXES'),'double',1200,'Umbridge wore this Horcrux stolen from the Black family home','What is the Slytherin locket?',false),
+((SELECT id FROM categories WHERE title='HORCRUXES'),'double',1600,'This Horcrux belonging to a Hogwarts founder was hidden in a Gringotts vault','What is the Hufflepuff cup?',true),
 ((SELECT id FROM categories WHERE title='HORCRUXES'),'double',2000,'This huge snake Horcrux guards Voldemort and kills Snape in the Shrieking Shack','Who is Nagini?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',400,'James passed this invisibility cloak Hallow down to Harry','What is the Invisibility Cloak?',false),
-((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',800,'Dumbledore and Voldemort both sought this unbeatable wand Hallow','What is the Elder Wand?',false),
-((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',1200,'Hidden in the Gaunt ring this small stone Hallow recalls lost loved ones','What is the Resurrection Stone?',false),
-((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',1600,'This odd Lovegood father edits the Quibbler and explains the Hallows sign','Who is Xenophilius Lovegood?',false),
-((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',2000,'The three Hallows first appear in this story of three brothers told to children','What is The Tale of the Three Brothers?',false);
+((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',400,'James passed this Hallow down to Harry, who used it to roam Hogwarts unseen','What is the Invisibility Cloak?',false),
+((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',800,'Dumbledore and Voldemort both sought this unbeatable Hallow','What is the Elder Wand?',false),
+((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',1200,'Hidden in the Gaunt ring, this small Hallow can recall lost loved ones','What is the Resurrection Stone?',false),
+((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',1600,'This odd father of Luna edits The Quibbler and explains the Hallows sign','Who is Xenophilius Lovegood?',false),
+((SELECT id FROM categories WHERE title='DEATHLY HALLOWS'),'double',2000,'The three Hallows first appear in this wizarding fairy tale told to children','What is The Tale of the Three Brothers?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',400,'This blond Malfoy father hides the diary in Ginny cauldron','Who is Lucius Malfoy?',false),
+((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',400,'This blond Death Eater hides the diary in Ginny Weasley''s cauldron','Who is Lucius Malfoy?',false),
 ((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',800,'This wild Black sister laughs while killing Sirius at the Ministry','Who is Bellatrix Lestrange?',false),
 ((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',1200,'This rat Animagus hid as Scabbers before returning to his master','Who is Peter Pettigrew?',false),
-((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',1600,'This Crouch son posed all year as Mad Eye Moody using Polyjuice','Who is Barty Crouch Jr.?',false),
-((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',2000,'This younger Black brother stole the locket and died in the cave','Who is Regulus Black?',false);
+((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',1600,'This Death Eater posed all year as Mad-Eye Moody using Polyjuice Potion','Who is Barty Crouch Jr.?',false),
+((SELECT id FROM categories WHERE title='DEATH EATERS'),'double',2000,'This younger brother of Sirius stole the locket Horcrux and died in a cave','Who is Regulus Black?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='HOGWARTS PROFESSORS'),'double',400,'This stern Transfiguration teacher can change into a tabby cat','Who is Minerva McGonagall?',false),
@@ -99,7 +107,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',400,'This flaming cup selects one champion from each school','What is the Goblet of Fire?',false),
 ((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',800,'This fair Hufflepuff champion shares the cup with Harry in the maze','Who is Cedric Diggory?',false),
 ((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',1200,'This Beauxbatons beauty is part Veela and competes for France','Who is Fleur Delacour?',false),
-((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',1600,'The second task hides hostages under this dark lake on school grounds','What is the Black Lake?',false),
+((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',1600,'The second task hides hostages under this dark body of water on school grounds','What is the Black Lake?',false),
 ((SELECT id FROM categories WHERE title='THE TRIWIZARD TOURNAMENT'),'double',2000,'The maze cup was charmed into this instant travel object to a graveyard','What is a Portkey?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES

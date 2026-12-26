@@ -15,8 +15,12 @@ INSERT INTO categories (title, description) VALUES
   ('FINAL: INVENTIONS','Final Jeopardy category')
 ON CONFLICT (title) DO NOTHING;
 
--- Helper: clear old seeded clues for these categories so re-seed is clean
-DELETE FROM clues WHERE category_id IN (SELECT id FROM categories);
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'WORLD CAPITALS', 'SCIENCE 101', 'MOVIES', 'HISTORY', 'TECH', 'FOOD & DRINK',
+  'LITERATURE', 'SPACE', 'SPORTS', 'MUSIC', 'GEOGRAPHY', 'WORDPLAY',
+  'FINAL: INVENTIONS'
+));
 
 -- ===== JEOPARDY ROUND (200-1000) =====
 -- WORLD CAPITALS
@@ -25,7 +29,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='WORLD CAPITALS'),'jeopardy',400,'This capital of Japan was called Edo until 1868','What is Tokyo?',false),
 ((SELECT id FROM categories WHERE title='WORLD CAPITALS'),'jeopardy',600,'This Australian capital was purpose-built between Sydney and Melbourne','What is Canberra?',false),
 ((SELECT id FROM categories WHERE title='WORLD CAPITALS'),'jeopardy',800,'This capital on the Nile is the largest city in the Arab world','What is Cairo?',true),
-((SELECT id FROM categories WHERE title='WORLD CAPITALS'),'jeopardy',1000,'This capital of Peru shares its name with a Che Guevara epithet about the city of kings','What is Lima?',false);
+((SELECT id FROM categories WHERE title='WORLD CAPITALS'),'jeopardy',1000,'This capital of Peru was founded in 1535 as the City of Kings','What is Lima?',false);
 
 -- SCIENCE 101
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -33,7 +37,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='SCIENCE 101'),'jeopardy',400,'This planet is known as the Red Planet','What is Mars?',false),
 ((SELECT id FROM categories WHERE title='SCIENCE 101'),'jeopardy',600,'This force keeps your feet on the ground at 9.8 m/s²','What is gravity?',false),
 ((SELECT id FROM categories WHERE title='SCIENCE 101'),'jeopardy',800,'This part of the cell contains DNA and is called the control center','What is the nucleus?',false),
-((SELECT id FROM categories WHERE title='SCIENCE 101'),'jeopardy',1000,'This scale measures acidity from 0 to 14','What is the pH scale?',false);
+((SELECT id FROM categories WHERE title='SCIENCE 101'),'jeopardy',1000,'This logarithmic measure runs from 0 to 14 for acidity and alkalinity','What is the pH scale?',false);
 
 -- MOVIES
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -45,11 +49,11 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 -- HISTORY
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',200,'This wall in Berlin fell in 1989','What is the Berlin Wall?',false),
+((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',200,'This Cold War barrier fell in 1989, reuniting a divided city','What is the Berlin Wall?',false),
 ((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',400,'This ship carried the Pilgrims to Plymouth in 1620','What is the Mayflower?',false),
 ((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',600,'This ancient Egyptian writing system used picture symbols','What are hieroglyphics?',false),
-((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',800,'This empire built the Colosseum and spoke Latin','What is the Roman Empire?',false),
-((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',1000,'This 1789 revolution began with the storming of the Bastille','What is the French Revolution?',false);
+((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',800,'This Mediterranean power built the Colosseum and spoke Latin','What is the Roman Empire?',false),
+((SELECT id FROM categories WHERE title='HISTORY'),'jeopardy',1000,'This upheaval began with the storming of the Bastille in 1789','What is the French Revolution?',false);
 
 -- TECH
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -87,7 +91,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='SPORTS'),'double',800,'This Olympic event combines swimming, cycling and running','What is the triathlon?',false),
 ((SELECT id FROM categories WHERE title='SPORTS'),'double',1200,'This Grand Slam tennis event is played on clay in Paris','What is Roland-Garros (French Open)?',false),
 ((SELECT id FROM categories WHERE title='SPORTS'),'double',1600,'In American football, this is worth 6 points','What is a touchdown?',false),
-((SELECT id FROM categories WHERE title='SPORTS'),'double',2000,'This country invented table tennis'' predecessor and hosts Olympic ping-pong dominance','What is China?',true);
+((SELECT id FROM categories WHERE title='SPORTS'),'double',2000,'This country dominates Olympic table tennis and hosted the 2008 Summer Games','What is China?',true);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='MUSIC'),'double',400,'This band sang “Hey Jude” and “Let It Be”','Who are The Beatles?',false),
@@ -105,10 +109,10 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='WORDPLAY'),'double',400,'A “wise guy” turned around becomes this kind of “guy” in a pun','What is a “guy wise” (guise)?',false),
-((SELECT id FROM categories WHERE title='WORDPLAY'),'double',800,'This 3-letter word reads the same backward and forward and stings','What is “bee”?',false),
+((SELECT id FROM categories WHERE title='WORDPLAY'),'double',800,'This 3-letter word for a stinging insect sounds like a letter of the alphabet','What is “bee”?',false),
 ((SELECT id FROM categories WHERE title='WORDPLAY'),'double',1200,'“A Santa at NASA” is an example of this reversible phrase','What is a palindrome?',false),
 ((SELECT id FROM categories WHERE title='WORDPLAY'),'double',1600,'This word for a word that sounds like its meaning: “buzz” or “hiss”','What is onomatopoeia?',false),
-((SELECT id FROM categories WHERE title='WORDPLAY'),'double',2000,'“The horse raced past the barn fell” is a classic example of this sentence type','What is a garden-path sentence?',false);
+((SELECT id FROM categories WHERE title='WORDPLAY'),'double',2000,'“The horse raced past the barn fell” is a classic example of this parsing phenomenon','What is a garden-path sentence?',false);
 
 -- ===== FINAL =====
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES

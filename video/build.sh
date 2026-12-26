@@ -17,9 +17,10 @@ if [[ "${1:-}" != "--reuse" ]]; then
 fi
 
 # Web-ready H.264 High / yuv420p / 30fps + AAC, faststart for progressive playback.
+# CRF 29 @ preset slow lands ~2.0 MB for 30s at 1080p with text still crisp.
 ffmpeg -v error -y -i renders/master.mp4 \
-  -c:v libx264 -profile:v high -level 4.0 -preset slow -crf 22 -pix_fmt yuv420p -r 30 \
-  -c:a aac -b:a 160k -ar 48000 -ac 2 -movflags +faststart \
+  -c:v libx264 -profile:v high -level 4.0 -preset slow -crf 29 -pix_fmt yuv420p -r 30 \
+  -c:a aac -b:a 128k -ar 48000 -ac 2 -movflags +faststart \
   "$OUT/how-to-play.mp4"
 
 # Poster frame (title card).

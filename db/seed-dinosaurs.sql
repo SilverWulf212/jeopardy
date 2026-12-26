@@ -18,12 +18,19 @@ INSERT INTO categories (title, description, tags) VALUES
   ('MARY ANNING','Lyme Regis fossil pioneer','{dinosaurs}')
 ON CONFLICT (title) DO NOTHING;
 
+-- Clear old clues for this set's categories so re-seeds are idempotent
+DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
+  'TYRANNOSAURUS REX', 'LONG NECKS', 'RAPTORS', 'FOSSILS', 'TRICERATOPS',
+  'FLYERS & SWIMMERS', 'THE JURASSIC', 'THE CRETACEOUS', 'PALEONTOLOGISTS',
+  'EXTINCTION', 'ARMORED DINOS', 'HORNS & CRESTS', 'MARY ANNING'
+));
+
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',200,'This Late Cretaceous tyrant whose name means tyrant lizard king reached 12 meters','What is Tyrannosaurus rex?',false),
-((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',400,'Continent of T. rex, western Laramidia','What is North America?',false),
-((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',600,'T. rex massive serrated crushing teeth up to 30 centimeters with root','What are T. rex teeth?',false),
+((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',400,'T. rex lived on this continent, in western Laramidia','What is North America?',false),
+((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',600,'These massive serrated bones in the tyrant lizard''s skull could reach 30 centimeters including the root','What are T. rex teeth?',false),
 ((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',800,'This Late Cretaceous duck billed plant eater shared floodplains with T. rex','What is Edmontosaurus?',false),
-((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',1000,'Maastrichtian formation in Montana and the Dakotas and Wyoming yielding T. rex 68 to 66 million years ago','What is Hell Creek Formation?',false);
+((SELECT id FROM categories WHERE title='TYRANNOSAURUS REX'),'jeopardy',1000,'This Maastrichtian rock unit in Montana, the Dakotas and Wyoming yields T. rex fossils from 68 to 66 million years ago','What is Hell Creek Formation?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='LONG NECKS'),'jeopardy',200,'These long necked Mesozoic plant eaters with pillar legs are called lizard footed','What are sauropods?',false),
@@ -33,10 +40,10 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='LONG NECKS'),'jeopardy',1000,'Polished stones hypothesized, though debated, as sauropod digestive aids','What are gastroliths?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',200,'This 1993 film with a Cretaceous park kitchen scene made raptors famous','What is Jurassic Park?',false),
-((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',400,'This small Late Cretaceous Mongolian hunter name means swift thief','What is Velociraptor?',false),
+((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',200,'This 1993 film with a Cretaceous dinosaur kitchen scene made raptors famous','What is Jurassic Park?',false),
+((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',400,'This small Late Cretaceous Mongolian hunter''s name means swift thief','What is Velociraptor?',false),
 ((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',600,'This large Early Cretaceous Utah hunter was found in Cedar Mountain rocks','What is Utahraptor?',false),
-((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',800,'This enlarged sickle shaped toe claw made dromaeosaurs feared pack hunters','What is a killing claw?',false),
+((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',800,'This enlarged curved toe weapon is the signature feature of dromaeosaurs','What is a sickle claw?',false),
 ((SELECT id FROM categories WHERE title='RAPTORS'),'jeopardy',1000,'This Late Cretaceous desert unit in Mongolia preserves Velociraptor in sandstone','What is Djadochta Formation?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
@@ -83,13 +90,13 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='EXTINCTION'),'double',400,'This mass die off 66 million years ago ended all non avian dinosaurs','What is the Cretaceous Paleogene extinction?',false),
-((SELECT id FROM categories WHERE title='EXTINCTION'),'double',800,'This buried impact crater in Mexico dates to the end Cretaceous 66 million years ago','What is Chicxulub crater?',false),
+((SELECT id FROM categories WHERE title='EXTINCTION'),'double',800,'This buried impact structure in Mexico dates to the end Cretaceous 66 million years ago','What is Chicxulub crater?',false),
 ((SELECT id FROM categories WHERE title='EXTINCTION'),'double',1200,'This rare metal layer marks the end Cretaceous boundary worldwide','What is iridium?',true),
 ((SELECT id FROM categories WHERE title='EXTINCTION'),'double',1600,'These feathered living dinosaurs survived the end Cretaceous extinction','What are birds?',false),
 ((SELECT id FROM categories WHERE title='EXTINCTION'),'double',2000,'This dark cold spell after the end Cretaceous impact killed plants worldwide','What is impact winter?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='ARMORED DINOS'),'double',400,'Only the ankylosaurine branch of these tank like plant eaters had tail clubs; nodosaurids lacked them','What are ankylosaurine ankylosaurs?',false),
+((SELECT id FROM categories WHERE title='ARMORED DINOS'),'double',400,'These tank-like plant eaters included ankylosaurids with tail clubs and nodosaurids without them','What are ankylosaurs?',false),
 ((SELECT id FROM categories WHERE title='ARMORED DINOS'),'double',800,'This Late Cretaceous Montana armored giant had a massive tail club','What is Ankylosaurus?',false),
 ((SELECT id FROM categories WHERE title='ARMORED DINOS'),'double',1200,'Spined nodosaur of the Cloverly beds of Wyoming and Montana','What is Sauropelta?',false),
 ((SELECT id FROM categories WHERE title='ARMORED DINOS'),'double',1600,'These bony skin plates armored Jurassic and Cretaceous ankylosaurs','What are osteoderms?',false),
