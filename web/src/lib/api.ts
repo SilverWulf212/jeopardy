@@ -1,10 +1,27 @@
-import type { BoardFull, Category, Clue } from "./types";
+import type { BoardFull, BoardSummary, Category, Clue } from "./types";
 
 const BASE = import.meta.env.VITE_API_URL ?? "";
 
+export class ApiError extends Error {
+  status: number;
+  details?: unknown;
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.details = details;
+  }
+}
+
 async function j<T>(res: Response): Promise<T> {
-  if (!res.ok) throw new Error(`API ${res.status}: ${await res.text()}`);
-  return res.json() as Promise<T>;
+  const text = await res.text();
+  let body: any = null;
+  if (text) { try { body = JSON.parse(text); } catch { /* non-JSON body */ } }
+  if (!res.ok) {
+    const msg = (body && typeof body.error === "string" && body.error) || `API ${res.status}`;
+    throw new ApiError(res.status, msg, body?.details);
+  }
+  return body as T;
 }
 
 export const adminToken = {
@@ -19,8 +36,17 @@ function headers(): Record<string, string> {
   return h;
 }
 
+export interface BoardPayload {
+  name: string;
+  description?: string;
+  tags?: string[];
+  jeopardy?: string[];
+  double?: string[];
+  final?: string;
+}
+
 export const api = {
-  health: () => fetch(`${BASE}/api/health`).then((r) => j<any>(r)),
+  health: () => fetch(`${BASE}/api/health`).then((r) => j<{ ok: boolean; time: string }>(r)),
   tags: (): Promise<string[]> => fetch(`${BASE}/api/tags`).then((r) => j<string[]>(r)),
   categories: (tag?: string, q?: string): Promise<Category[]> => {
     const p = new URLSearchParams();
@@ -39,7 +65,8 @@ export const api = {
       method: "PUT", headers: headers(),
       body: JSON.stringify({ title, description, tags }),
     }).then((r) => j<Category>(r)),
-  deleteCategory: (id: string) => fetch(`${BASE}/api/categories/${id}`, { method: "DELETE" }).then((r) => j<any>(r)),
+  deleteCategory: (id: string) =>
+    fetch(`${BASE}/api/categories/${id}`, { method: "DELETE", headers: headers() }).then((r) => j<{ ok: boolean }>(r)),
 
   clues: (category_id?: string): Promise<Clue[]> =>
     fetch(`${BASE}/api/clues${category_id ? `?category_id=${category_id}` : ""}`).then((r) => j<Clue[]>(r)),
@@ -53,14 +80,22 @@ export const api = {
       method: "PUT", headers: headers(),
       body: JSON.stringify(c),
     }).then((r) => j<Clue>(r)),
-  deleteClue: (id: string) => fetch(`${BASE}/api/clues/${id}`, { method: "DELETE" }).then((r) => j<any>(r)),
+  deleteClue: (id: string) =>
+    fetch(`${BASE}/api/clues/${id}`, { method: "DELETE", headers: headers() }).then((r) => j<{ ok: boolean }>(r)),
 
-  boards: (tag?: string) => fetch(`${BASE}/api/boards${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`).then((r) => j<{ id: string; name: string; description: string; tags: string[]; categories: number; clues: number }[]>(r)),
+  boards: (tag?: string) =>
+    fetch(`${BASE}/api/boards${tag ? `?tag=${encodeURIComponent(tag)}` : ""}`).then((r) => j<BoardSummary[]>(r)),
   board: (id: string): Promise<BoardFull> => fetch(`${BASE}/api/boards/${id}`).then((r) => j<BoardFull>(r)),
-  createBoard: (b: { name: string; description?: string; tags?: string[]; jeopardy?: string[]; double?: string[]; final?: string }) =>
+  createBoard: (b: BoardPayload) =>
     fetch(`${BASE}/api/boards`, {
       method: "POST", headers: headers(),
       body: JSON.stringify(b),
     }).then((r) => j<{ id: string; name: string }>(r)),
-  deleteBoard: (id: string) => fetch(`${BASE}/api/boards/${id}`, { method: "DELETE" }).then((r) => j<any>(r)),
+  updateBoard: (id: string, b: BoardPayload) =>
+    fetch(`${BASE}/api/boards/${id}`, {
+      method: "PUT", headers: headers(),
+      body: JSON.stringify(b),
+    }).then((r) => j<{ id: string; name: string }>(r)),
+  deleteBoard: (id: string) =>
+    fetch(`${BASE}/api/boards/${id}`, { method: "DELETE", headers: headers() }).then((r) => j<{ ok: boolean }>(r)),
 };

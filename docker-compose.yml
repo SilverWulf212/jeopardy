@@ -12,7 +12,19 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
-      - ./db/migrate-tags.sql:/docker-entrypoint-initdb.d/03-migrate-tags.sql:ro
+      - ./db/seed-bible.sql:/docker-entrypoint-initdb.d/03-seed-bible.sql:ro
+      - ./db/seed-dinosaurs.sql:/docker-entrypoint-initdb.d/04-seed-dinosaurs.sql:ro
+      - ./db/seed-disney.sql:/docker-entrypoint-initdb.d/05-seed-disney.sql:ro
+      - ./db/seed-harry-potter.sql:/docker-entrypoint-initdb.d/06-seed-harry-potter.sql:ro
+      - ./db/seed-history.sql:/docker-entrypoint-initdb.d/07-seed-history.sql:ro
+      - ./db/seed-human-body.sql:/docker-entrypoint-initdb.d/08-seed-human-body.sql:ro
+      - ./db/seed-marvel.sql:/docker-entrypoint-initdb.d/09-seed-marvel.sql:ro
+      - ./db/seed-mythology.sql:/docker-entrypoint-initdb.d/10-seed-mythology.sql:ro
+      - ./db/seed-olympics.sql:/docker-entrypoint-initdb.d/11-seed-olympics.sql:ro
+      - ./db/seed-presidents.sql:/docker-entrypoint-initdb.d/12-seed-presidents.sql:ro
+      - ./db/seed-space.sql:/docker-entrypoint-initdb.d/13-seed-space.sql:ro
+      - ./db/seed-star-wars.sql:/docker-entrypoint-initdb.d/14-seed-star-wars.sql:ro
+      - ./db/migrate-tags.sql:/docker-entrypoint-initdb.d/15-migrate-tags.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U jeopardy -d jeopardy"]
       interval: 5s

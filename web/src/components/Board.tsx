@@ -1,45 +1,84 @@
 import type { BoardFull, Clue, Round } from "../lib/types";
 import { categoriesForRound, cluesFor } from "../lib/game";
+import { IconCheck } from "./icons";
 
-export function Board({ board, round, usedIds, onPick }: {
+export function Board({ board, round, usedIds, onPick, onOpenManage }: {
   board: BoardFull;
   round: Round;
   usedIds: Set<string>;
-  onPick: (clue: Clue) => void;
+  onPick: (clue: Clue, el: HTMLElement | null) => void;
+  onOpenManage?: () => void;
 }) {
   const cats = categoriesForRound(board, round);
   if (!cats.length) {
-    return <div className="p-10 text-center text-white/60">No categories for this round yet — add them in Manage.</div>;
+    return (
+      <div className="flex h-full min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-8 text-center">
+        <p className="text-white/80">No categories for this round yet.</p>
+        {onOpenManage && (
+          <button onClick={onOpenManage} className="j-btn-ghost px-4 py-2 text-sm">Open Manage</button>
+        )}
+      </div>
+    );
   }
+
+  const cols = cats.map((c) => ({ cat: c, clues: cluesFor(board, c.id, round) }));
+  const rowCount = Math.max(5, ...cols.map((c) => c.clues.length));
+
   return (
-    <div className="board-enter grid gap-2 h-full" style={{ gridTemplateColumns: `repeat(${cats.length}, minmax(0,1fr))`, gridAutoRows: "1fr" }}>
-      {cats.map((c) => (
-        <div key={c.id} className="flex flex-col gap-2 min-h-0">
-          <div className="j-cat rounded-lg px-2 py-3 min-h-[76px] shrink-0 flex items-center justify-center text-center">
-            <span className="font-display font-bold text-[13px] md:text-[15px] leading-tight tracking-wide uppercase">
-              {c.title}
-            </span>
-          </div>
-          {cluesFor(board, c.id, round).map((clue) => {
-            const used = usedIds.has(clue.id);
-            return (
-              <button
-                key={clue.id}
-                disabled={used}
-                onClick={() => onPick(clue)}
-                data-testid={`clue-${clue.value}-${c.title}`}
-                className={`j-tile rounded-lg flex-1 min-h-[3rem] flex items-center justify-center select-none ${used ? "invisible" : ""}`}
-              >
-                {!used && (
-                  <span className="font-value font-bold text-2xl md:text-4xl j-gold-text">
-                    ${clue.value.toLocaleString()}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+    <div
+      className="board-enter board-grid h-full"
+      style={{
+        gridTemplateColumns: `repeat(${cols.length}, minmax(0, 1fr))`,
+        gridTemplateRows: `auto repeat(${rowCount}, minmax(0, 1fr))`,
+      }}
+    >
+      {cols.map((c, ci) => (
+        <div
+          key={c.cat.id}
+          className="j-cat rounded-lg flex items-center justify-center text-center min-h-0"
+          style={{ gridColumn: ci + 1, gridRow: 1 }}
+          title={c.cat.title}
+        >
+          <span className="font-display font-bold tracking-wide uppercase">{c.cat.title}</span>
         </div>
       ))}
+      {Array.from({ length: rowCount }).map((_, r) =>
+        cols.map((c, ci) => {
+          const clue = c.clues[r];
+          const cellStyle = { gridColumn: ci + 1, gridRow: r + 2 };
+          if (!clue) {
+            return <div key={`empty-${ci}-${r}`} aria-hidden="true" className="j-tile-empty rounded-lg" style={cellStyle} />;
+          }
+          const used = usedIds.has(clue.id);
+          return (
+            <button
+              key={clue.id}
+              type="button"
+              disabled={used}
+              onClick={(e) => onPick(clue, e.currentTarget)}
+              style={cellStyle}
+              data-testid={`clue-${clue.value}-${c.cat.title}`}
+              aria-label={
+                used
+                  ? `Played: ${c.cat.title} for $${clue.value.toLocaleString()}`
+                  : `${c.cat.title} for $${clue.value.toLocaleString()}${clue.daily_double ? ", Daily Double" : ""}`
+              }
+              className={`j-tile rounded-lg min-h-0 w-full flex items-center justify-center select-none ${used ? "is-used" : ""}`}
+            >
+              {used ? (
+                <span className="played-mark" aria-hidden="true">
+                  <IconCheck size={16} />
+                  <span>${clue.value.toLocaleString()}</span>
+                </span>
+              ) : (
+                <span className="font-value font-bold j-gold-text">
+                  ${clue.value.toLocaleString()}
+                </span>
+              )}
+            </button>
+          );
+        })
+      )}
     </div>
   );
 }

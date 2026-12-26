@@ -5,3 +5,9 @@ test-results/
 playwright-report/
 .env
 .DS_Store
+
+# How-to-play video workspace (source stays; deps/renders are local)
+video/node_modules
+video/renders/
+video/.hyperframes/
+video/package-lock.json

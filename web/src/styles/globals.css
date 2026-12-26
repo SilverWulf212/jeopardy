@@ -2,15 +2,31 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Self-hosted fonts — the show never waits on a network request. */
+@font-face{font-family:'Bitter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/bitter-600.woff2') format('woff2');}
+@font-face{font-family:'Bitter';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/bitter-700.woff2') format('woff2');}
+@font-face{font-family:'Bitter';font-style:normal;font-weight:800;font-display:swap;src:url('/fonts/bitter-800.woff2') format('woff2');}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/oswald-500.woff2') format('woff2');}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/oswald-600.woff2') format('woff2');}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/oswald-700.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/inter-400.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/inter-500.woff2') format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/inter-600.woff2') format('woff2');}
+
 :root {
   color-scheme: dark;
   --j-blue: #060ce9;
   --j-blue-deep: #04048a;
   --j-ink: #01022b;
-  --j-gold: #d7a94b;
+  --j-gold: #ffcc57;
+  --j-gold-hi: #ffe08a;
+  --j-gold-dim: #d7a94b;
   --j-gold-bright: #ffcc57;
+  --j-correct: #15803d;
+  --j-wrong: #dc2626;
   --px: 0;
   --py: 0;
+  accent-color: var(--j-gold);
 }
 
 html, body, #root { height: 100%; }
@@ -19,11 +35,11 @@ body {
   background: linear-gradient(180deg, #02023a 0%, #01022b 60%, #000018 100%);
   color: #fff;
   font-family: Inter, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+  caret-color: var(--j-gold);
 }
 
-/* Parallax arena light: two geometric layers drifting at different rates.
-   Driven by --px/--py (-1..1) from a rAF-throttled pointer listener. */
+/* Parallax arena light: two geometric layers drifting at different rates. */
 .grain { position: relative; }
 .grain::before, .grain::after {
   content: ""; position: fixed; inset: -4vmax; pointer-events: none; z-index: 0;
@@ -44,6 +60,46 @@ body {
 .font-display { font-family: Bitter, Georgia, serif; }
 .font-value { font-family: Oswald, Impact, sans-serif; }
 
+/* ---------- Buttons ---------- */
+.j-btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  border-radius: 0.75rem; background: var(--j-gold); color: #05061f;
+  font-weight: 700; transition: background-color .15s ease, transform .12s ease;
+}
+.j-btn-primary:hover:not(:disabled) { background: var(--j-gold-hi); }
+.j-btn-primary:active:not(:disabled) { transform: translateY(1px); }
+.j-btn-primary:disabled { cursor: not-allowed; }
+
+.j-btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+  border-radius: 0.6rem; background: rgba(255,255,255,.1); color: #fff;
+  border: 1px solid rgba(255,255,255,.22);
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.j-btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.16); border-color: rgba(255,255,255,.38); }
+
+.j-btn-correct {
+  border-radius: 0.75rem; background: var(--j-correct); color: #fff;
+  transition: background-color .15s ease, transform .12s ease;
+}
+.j-btn-correct:hover { background: #166534; }
+.j-btn-correct:active { transform: translateY(1px); }
+
+.j-btn-wrong {
+  border-radius: 0.75rem; background: var(--j-wrong); color: #fff;
+  transition: background-color .15s ease, transform .12s ease;
+}
+.j-btn-wrong:hover { background: #b91c1c; }
+.j-btn-wrong:active { transform: translateY(1px); }
+
+.j-kbd {
+  display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8em; font-weight: 700; line-height: 1.2;
+  padding: 0.05rem 0.35rem; border-radius: 0.3rem;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.25);
+}
+
+/* ---------- Tiles & board ---------- */
 .j-tile {
   position: relative;
   background: linear-gradient(180deg, #0b0bf5 0%, #060ce9 35%, #04049a 100%);
@@ -53,25 +109,68 @@ body {
     0 10px 30px #00000055;
   border: 2px solid #02023a;
   text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
-  transition: transform .18s cubic-bezier(.16, 1, .3, 1), filter .18s ease, box-shadow .2s ease;
+  transition: transform .18s cubic-bezier(.16, 1, .3, 1), box-shadow .2s ease;
+  cursor: pointer;
 }
-.j-tile:not(:disabled):hover {
-  filter: brightness(1.2);
-  transform: perspective(600px) translateY(-6px) scale(1.05);
-  box-shadow:
-    inset 0 2px 0 #ffffff55,
-    inset 0 -3px 0 #00000066,
-    0 18px 44px #00000088,
-    0 0 0 2px #ffcc57,
-    0 0 28px #ffcc5755;
-  z-index: 2;
+@media (hover: hover) and (pointer: fine) {
+  .j-tile:not(:disabled):hover, .j-tile:not(:disabled):focus-visible {
+    transform: perspective(600px) translateY(-5px) scale(1.04);
+    box-shadow:
+      inset 0 2px 0 #ffffff55,
+      inset 0 -3px 0 #00000066,
+      0 18px 44px #00000088,
+      0 0 0 2px #ffcc57,
+      0 0 28px #ffcc5755;
+    z-index: 2;
+  }
 }
-.j-tile:disabled { filter: grayscale(.4) brightness(.55); }
+.j-tile.is-used,
+.j-tile.is-used:disabled {
+  background: #05056c;
+  box-shadow: inset 0 0 0 1px #ffffff16;
+  border-color: #02023a;
+  text-shadow: none;
+  cursor: default;
+  filter: none;
+  transform: none;
+}
+.j-tile.is-used:hover { transform: none; box-shadow: inset 0 0 0 1px #ffffff16; }
+.played-mark {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem;
+  color: #ffffff80; font-family: Oswald, Impact, sans-serif; font-weight: 600; line-height: 1;
+  font-size: min(1.5vw, 2.2dvh, 1.1rem);
+}
+.j-tile-empty {
+  border: 2px dashed rgba(255,255,255,.08);
+  background: rgba(4, 4, 90, .35);
+}
 
 .j-cat {
   background: linear-gradient(180deg, #0808c8, #04048a);
   border: 2px solid #02023a;
   text-shadow: 2px 2px 0 #000;
+  padding: 0.45rem 0.5rem;
+  overflow: hidden;
+  min-height: clamp(60px, 9.5dvh, 128px);
+}
+.j-cat span {
+  display: block;
+  font-size: min(1.65vw, 2.5dvh, 1.35rem);
+  line-height: 1.15;
+  overflow: hidden;
+  max-height: 6.9em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
+.j-tile .j-gold-text { font-size: min(3.8vw, 5.6dvh, 4rem); line-height: 1; }
+
+.board-grid {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  height: min(64dvh, 540px);
 }
 
 .j-gold-text {
@@ -99,11 +198,36 @@ body {
 .buzz-band {
   background: linear-gradient(180deg, #ffe08a 0%, #ffcc57 45%, #d7a94b 100%);
   box-shadow: 0 4px 24px #ffcc5766, inset 0 1px 0 #fff8;
-  animation: bandGlow 1.6s ease-in-out infinite;
+  animation: bandGlow 1.6s ease-in-out 3;
 }
 @keyframes bandGlow {
   0%,100% { filter: brightness(1); }
-  50% { filter: brightness(1.12); }
+  50% { filter: brightness(1.1); }
+}
+
+.round-banner {
+  animation: bannerIn .5s cubic-bezier(.16, 1, .3, 1) both;
+  text-shadow: 4px 4px 0 #000, 0 0 40px #ffcc5777;
+}
+@keyframes bannerIn {
+  from { opacity: 0; transform: scale(.82); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes score-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.14), rgba(255,255,255,.06));
+  background-size: 200% 100%;
+  animation: skeleton 1.4s ease-in-out infinite;
+}
+@keyframes skeleton {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 ::selection { background: #ffcc57; color: #01022b; }
@@ -111,7 +235,6 @@ body {
 :focus-visible {
   outline: 3px solid #ffcc57;
   outline-offset: 2px;
-  border-radius: 6px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -123,13 +246,13 @@ body {
   .grain::before, .grain::after { transform: none !important; }
 }
 
-/* Native controls, tuned to the arena (pull-downs, numbers, date pickers). */
+/* Native controls, tuned to the arena. */
 select, option, optgroup {
   background-color: #0a0ab8;
   color: #fff;
 }
 input[type="number"] { font-variant-numeric: tabular-nums; }
-input::placeholder, textarea::placeholder { color: #ffffff66; }
+input::placeholder, textarea::placeholder { color: #ffffffa6; }
 
 /* 44px touch targets for dense host controls. */
 .tap44 { min-width: 2.75rem; min-height: 2.75rem; display: inline-flex; align-items: center; justify-content: center; }
@@ -137,29 +260,40 @@ input::placeholder, textarea::placeholder { color: #ffffff66; }
 /* Every button answers touch instantly: no tap delay, no double-tap zoom steal. */
 button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
-/* Fluid board type: fits viewport width AND height, couch-legible on TV. */
-.j-tile .j-gold-text { font-size: min(4.2vw, 4.6dvh, 2.25rem); }
-.j-cat { overflow: hidden; }
-.j-cat span {
-  font-size: min(1.9vw, 2.1dvh, 0.95rem);
-  display: block;
-  overflow: hidden;
-  max-height: 5.4em;
-  line-height: 1.15;
+/* Scrollbars tuned to the dark stage. */
+* { scrollbar-color: #ffffff40 transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #ffffff33; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #ffffff55; }
+
+/* Desktop/TV: board fills the available stage height. */
+@media (min-width: 768px) {
+  .board-grid { height: 100%; min-height: 380px; }
 }
 
-/* Small screens: tighter chrome, bottom-sheet clue modal. */
+/* Small screens: readable board with horizontal swipe, bottom-sheet clue modal. */
 @media (max-width: 640px) {
   .j-tile { border-width: 1px; }
-  .j-tile .j-gold-text { font-size: 1rem; }
-  .j-cat span { font-size: 0.58rem; line-height: 1.15; }
-  .j-cat { min-height: 60px; }
-  .board-scroll { overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -1rem; padding: 0 1rem 0.5rem; }
-  .board-scroll > div { min-width: 620px; scroll-snap-align: start; }
-  .board-scroll .j-tile { aspect-ratio: 16/10; height: auto; }
+  .j-tile .j-gold-text { font-size: 1.15rem; }
+  .j-cat { min-height: 56px; padding: 0.35rem 0.3rem; }
+  .j-cat span { font-size: 0.74rem; line-height: 1.15; max-height: 4.6em; }
+  .played-mark { font-size: 0.72rem; }
+  .board-scroll {
+    overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+    margin: 0 -0.75rem; padding: 0 0.75rem 0.5rem; -webkit-overflow-scrolling: touch;
+  }
+  .board-scroll > .board-grid { min-width: 680px; height: min(62dvh, 480px); }
+  .board-grid { gap: 0.35rem; }
   [data-testid="clue-modal"] { align-items: flex-end !important; padding: 0 !important; }
   [data-testid="clue-modal"] > div {
-    width: 100%; max-width: 100%; border-radius: 1rem 1rem 0 0;
-    max-height: 92dvh; overflow-y: auto;
+    width: 100%; max-width: 100% !important; border-radius: 1rem 1rem 0 0 !important;
+    max-height: 92dvh !important; overflow-y: auto;
   }
+}
+
+/* Landscape phones: keep the modal scrollable inside a short viewport. */
+@media (max-height: 480px) {
+  [data-testid="clue-modal"] { align-items: flex-start !important; padding: 0.5rem !important; }
+  [data-testid="clue-modal"] > div { max-height: calc(100dvh - 1rem) !important; border-radius: 1rem !important; }
+  .j-cat { min-height: 44px; }
 }

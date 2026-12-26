@@ -28,7 +28,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',200,'Lincoln appears on this small cent coin','What is the penny?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',400,'1863 order by Lincoln freeing enslaved people in Confederate states','What is the Emancipation Proclamation?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',600,'Brief 1863 dedication by Lincoln at a Pennsylvania battlefield cemetery','What is the Gettysburg Address?',false),
-((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',800,'Ford Theater in Washington where Lincoln was shot in 1865','What is Ford's Theatre?',false),
+((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',800,'Ford Theater in Washington where Lincoln was shot in 1865','What is Ford''s Theatre?',false),
 ((SELECT id FROM categories WHERE title='LINCOLN'),'jeopardy',1000,'Actor who assassinated Lincoln in 1865','Who is John Wilkes Booth?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES

@@ -5,6 +5,7 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 import { z } from "zod";
+import { timingSafeEqual } from "crypto";
 import { pool, query } from "./db.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,14 +45,21 @@ function normTags(tags: string[] | undefined): string[] {
   return [...new Set((tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean))];
 }
 
-// Public can read/play. Writes require ADMIN_TOKEN (empty = open, dev only).
+// Public can read/play. Writes require ADMIN_TOKEN. Fail closed in production.
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN ?? "";
+const IS_PROD = process.env.NODE_ENV === "production";
+const tokenBuf = Buffer.from(ADMIN_TOKEN, "utf8");
+function tokenMatches(given: unknown): boolean {
+  if (typeof given !== "string" || !ADMIN_TOKEN) return false;
+  const b = Buffer.from(given, "utf8");
+  return b.length === tokenBuf.length && timingSafeEqual(b, tokenBuf);
+}
 function requireAdmin(req: any, res: any, next: any) {
   if (!ADMIN_TOKEN) {
-    console.warn("[auth] ADMIN_TOKEN unset — write endpoints open (dev only)");
+    if (IS_PROD) return res.status(503).json({ error: "admin token not configured" });
     return next();
   }
-  if (req.headers["x-admin-token"] === ADMIN_TOKEN) return next();
+  if (tokenMatches(req.headers["x-admin-token"])) return next();
   res.status(401).json({ error: "admin token required" });
 }
 
@@ -198,10 +206,56 @@ app.post("/api/boards", requireAdmin, asyncHandler(async (req: any, res: any) =>
   res.status(201).json(board);
 }));
 
+app.put("/api/boards/:id", requireAdmin, asyncHandler(async (req: any, res: any, next: any) => {
+  const b = BoardSchema.parse(req.body);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const updated = await client.query(
+      "UPDATE boards SET name=$1, description=$2, tags=$3 WHERE id=$4 RETURNING *",
+      [b.name, b.description, normTags(b.tags), req.params.id]
+    );
+    if (!updated.rows.length) {
+      await client.query("ROLLBACK");
+      return res.status(404).json({ error: "board not found" });
+    }
+    await client.query("DELETE FROM board_categories WHERE board_id=$1", [req.params.id]);
+    const insertCat = async (ids: string[] | undefined, round: string) => {
+      if (!ids) return;
+      for (let i = 0; i < ids.length; i++) {
+        await client.query(
+          "INSERT INTO board_categories (board_id, category_id, round, position) VALUES ($1,$2,$3,$4) ON CONFLICT DO NOTHING",
+          [req.params.id, ids[i], round, i]
+        );
+      }
+    };
+    await insertCat(b.jeopardy, "jeopardy");
+    await insertCat(b.double, "double");
+    if (b.final) {
+      await client.query(
+        "INSERT INTO board_categories (board_id, category_id, round, position) VALUES ($1,$2,$3,0) ON CONFLICT DO NOTHING",
+        [req.params.id, b.final, "final"]
+      );
+    }
+    await client.query("COMMIT");
+    res.json(updated.rows[0]);
+  } catch (e) {
+    await client.query("ROLLBACK").catch(() => {});
+    next(e);
+  } finally {
+    client.release();
+  }
+}));
+
 app.delete("/api/boards/:id", requireAdmin, asyncHandler(async (req: any, res: any) => {
   await query("DELETE FROM boards WHERE id=$1", [req.params.id]);
   res.json({ ok: true });
 }));
+
+// Unknown API routes get JSON, never the SPA shell.
+app.use("/api", (_req: any, res: any) => {
+  res.status(404).json({ error: "not found" });
+});
 
 // ---------- static (prod): serve web/dist ----------
 // In docker we copy web build to ./public (see Dockerfile note). Also support ../web/dist locally.
@@ -233,7 +287,7 @@ app.use((err: any, _req: any, res: any, _next: any) => {
   console.error(err);
   if (err?.name === "ZodError") return res.status(400).json({ error: "validation", details: err.issues });
   if (String(err?.message ?? "").includes("duplicate")) return res.status(409).json({ error: "duplicate" });
-  res.status(500).json({ error: "internal", message: String(err?.message ?? err) });
+  res.status(500).json({ error: "internal" });
 });
 
 const PORT = Number(process.env.PORT ?? 3001);

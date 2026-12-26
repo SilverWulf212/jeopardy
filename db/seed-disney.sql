@@ -19,7 +19,7 @@ INSERT INTO categories (title, description, tags) VALUES
 ON CONFLICT (title) DO NOTHING;
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',200,'Mickey loyal pet dog who first appeared in 1930','Who is Pluto?',false),
+((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',200,'Mickey''s loyal pet dog who first appeared in 1930','Who is Pluto?',false),
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',400,'This sailor suited duck with a short temper is a best friend of Mickey Mouse','Who is Donald Duck?',false),
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',600,'This leading lady in polka dots debuted with Mickey in 1928 as his longtime sweetheart','Who is Minnie Mouse?',false),
 ((SELECT id FROM categories WHERE title='MICKEY & FRIENDS'),'jeopardy',800,'This tall and goofy pal of Mickey is the father of Max Goof','Who is Goofy?',false),

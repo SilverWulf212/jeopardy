@@ -1,17 +1,36 @@
 // Broadcast-style WebAudio cues — no assets needed, self-hosted.
 let ctx: AudioContext | null = null;
 let muted = false;
+let unlocked = false;
 try { muted = localStorage.getItem("j-muted") === "1"; } catch {}
+
 export const isMuted = () => muted;
 export function setMuted(m: boolean) {
   muted = m;
   try { localStorage.setItem("j-muted", m ? "1" : "0"); } catch {}
 }
+
 function ac(): AudioContext {
-  if (!ctx) ctx = new (window.AudioContext || (window as any).webkitAudioContext)();
+  if (!ctx) {
+    const Ctor = window.AudioContext || (window as any).webkitAudioContext;
+    if (!Ctor) throw new Error("WebAudio unavailable");
+    ctx = new Ctor();
+  }
   if (ctx.state === "suspended") void ctx.resume();
   return ctx;
 }
+
+// Browsers only allow audio after a gesture. Unlock on the first one, before any await.
+function unlock() {
+  if (unlocked) return;
+  unlocked = true;
+  try { ac(); } catch { /* audio unavailable */ }
+}
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", unlock, { once: true, capture: true });
+  window.addEventListener("keydown", unlock, { once: true, capture: true });
+}
+
 interface Note { f: number; t?: number; d?: number; type?: OscillatorType; g?: number; slide?: number }
 function seq(notes: Note[]) {
   if (muted) return;
@@ -32,6 +51,7 @@ function seq(notes: Note[]) {
     }
   } catch { /* audio unavailable */ }
 }
+
 const C5 = 523.25, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, C6 = 1046.5, E6 = 1318.5, G4 = 392;
 export const sfx = {
   // tile pick: crisp pop
@@ -50,6 +70,16 @@ export const sfx = {
   wrong: () => seq([
     { f: 220, d: 0.32, type: "sawtooth", g: 0.06, slide: 110 },
     { f: 82, t: 0.05, d: 0.3, type: "sine", g: 0.07 },
+  ]),
+  // lockout: dull double thud when a player is out
+  lockout: () => seq([
+    { f: 150, d: 0.12, type: "triangle", g: 0.06 },
+    { f: 110, t: 0.1, d: 0.16, type: "triangle", g: 0.05 },
+  ]),
+  // steal open: two quick rising notes tell the room others can still buzz
+  stealOpen: () => seq([
+    { f: D5, d: 0.09, type: "square", g: 0.035 },
+    { f: A5, t: 0.09, d: 0.12, type: "square", g: 0.035 },
   ]),
   // daily double: rising fanfare + shimmer
   dailyDouble: () => seq([

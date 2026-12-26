@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Jeopardy! — How to play in 30 seconds</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Bitter"; font-style: normal; font-weight: 600; src: url("assets/fonts/bitter-600.woff2") format("woff2"); }
+      @font-face { font-family: "Bitter"; font-style: normal; font-weight: 700; src: url("assets/fonts/bitter-700.woff2") format("woff2"); }
+      @font-face { font-family: "Bitter"; font-style: normal; font-weight: 800; src: url("assets/fonts/bitter-800.woff2") format("woff2"); }
+      @font-face { font-family: "Oswald"; font-style: normal; font-weight: 500; src: url("assets/fonts/oswald-500.woff2") format("woff2"); }
+      @font-face { font-family: "Oswald"; font-style: normal; font-weight: 600; src: url("assets/fonts/oswald-600.woff2") format("woff2"); }
+      @font-face { font-family: "Oswald"; font-style: normal; font-weight: 700; src: url("assets/fonts/oswald-700.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 400; src: url("assets/fonts/inter-400.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 500; src: url("assets/fonts/inter-500.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-style: normal; font-weight: 600; src: url("assets/fonts/inter-600.woff2") format("woff2"); }
+
+      :root {
+        --ink: #01022b;
+        --ink-2: #03043f;
+        --blue: #060ce9;
+        --blue-deep: #04048a;
+        --gold: #ffcc57;
+        --gold-hi: #ffe08a;
+        --gold-deep: #d7a94b;
+        --rose: #ff5470;
+        --teal: #3ddad7;
+        --mint: #7cf29c;
+        --green: #15803d;
+        --red: #dc2626;
+        --cream: #fff7e0;
+        --display: "Bitter", serif;
+        --value: "Oswald", sans-serif;
+        --body: "Inter", system-ui, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ink); }
+      body { color: #fff; font-family: var(--body); -webkit-font-smoothing: antialiased; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; isolation: isolate; background: var(--ink); }
+      .clip { position: absolute; inset: 0; }
+
+      .display { font-family: var(--display); }
+      .value { font-family: var(--value); }
+      .gold-text {
+        color: var(--gold);
+        background: linear-gradient(180deg, #fff2c2 0%, #ffcc57 46%, #e0a832 100%);
+        -webkit-background-clip: text; background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* ---------- untimed persistent backdrop + chrome ---------- */
+      #bg { position: absolute; inset: 0; z-index: 0; background:
+        radial-gradient(1300px 720px at 50% -10%, #1b24ff55, transparent 70%),
+        radial-gradient(1000px 700px at 88% 108%, #d7a94b26, transparent 70%),
+        linear-gradient(180deg, #030442 0%, #01022b 56%, #000015 100%);
+      }
+      .beam { position: absolute; width: 1400px; height: 400px; left: -100px; top: -120px;
+        background: linear-gradient(90deg, transparent, #4050ff26 30%, #4050ff0a 55%, transparent);
+        filter: blur(2px); transform-origin: 50% 50%; }
+      .beam.b2 { top: 760px; left: 600px; background: linear-gradient(90deg, transparent, #ffcc5718 35%, transparent); }
+      #vignette { position: absolute; inset: 0; z-index: 4; pointer-events: none;
+        box-shadow: inset 0 0 220px 70px rgba(0, 0, 12, 0.72); }
+      #chrome { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+      #brand { position: absolute; left: 92px; top: 48px; display: flex; align-items: center; gap: 16px; }
+      #brand .mark { width: 44px; height: 44px; border-radius: 10px; background: linear-gradient(180deg, #fff2c2, #ffcc57 50%, #d7a94b);
+        display: flex; align-items: center; justify-content: center; color: #01022b; font-family: var(--display); font-weight: 800; font-size: 30px; box-shadow: 0 6px 18px #0006; }
+      #brand .word { font-family: var(--value); font-weight: 700; font-size: 30px; letter-spacing: 0.2em; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+      #chrome-right { position: absolute; right: 92px; top: 58px; font-family: var(--body); font-weight: 600; font-size: 19px;
+        letter-spacing: 0.18em; color: #ffffffb8; text-transform: uppercase; display: flex; align-items: center; gap: 14px; }
+      #chrome-right .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+      #progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: #ffffff14; }
+      #progress-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #3ddad7, #ffcc57 60%, #ff5470); transform-origin: 0 50%; }
+      #flash { position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
+        background: radial-gradient(900px 500px at 50% 50%, #fff8dc, #ffcc57 55%, transparent 78%); }
+
+      /* ---------- captions ---------- */
+      .cap { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; justify-content: center; z-index: 3; }
+      .cap-pill { display: inline-flex; align-items: center; gap: 16px; max-width: 1620px; padding: 15px 36px 16px;
+        border-radius: 999px; background: rgba(1, 2, 34, 0.86); border: 1.5px solid rgba(255, 204, 87, 0.42);
+        box-shadow: 0 18px 40px rgba(0, 0, 10, 0.55), inset 0 1px 0 #ffffff1c; font-weight: 500; font-size: 33px; line-height: 1.2; color: #fff; }
+      .cap-pill .spark { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 16px var(--gold); flex: none; }
+
+      /* ---------- scene shared ---------- */
+      .eyebrow { font-family: var(--value); font-weight: 600; font-size: 22px; letter-spacing: 0.26em; color: var(--gold); text-transform: uppercase; }
+      .step-badge { display: inline-flex; align-items: center; gap: 12px; padding: 8px 18px 8px 10px; border-radius: 999px;
+        background: #ffffff0f; border: 1.5px solid #ffffff24; font-family: var(--value); font-weight: 600; font-size: 22px; letter-spacing: 0.16em; text-transform: uppercase; color: #ffffffdd; }
+      .step-badge .num { width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #01022b; display: inline-flex; align-items: center; justify-content: center; font-family: var(--value); font-weight: 700; font-size: 24px; }
+
+      /* ---------- scene 1: title ---------- */
+      #s1 { background:
+        radial-gradient(1000px 560px at 50% 46%, #1a26ff55, transparent 70%),
+        linear-gradient(180deg, #04054f 0%, #01022b 70%, #000014 100%); }
+      #s1 .tiles { position: absolute; inset: 0; z-index: 0; }
+      .tile-chip { position: absolute; width: 148px; height: 96px; border-radius: 12px;
+        background: linear-gradient(180deg, #1010ff, #060ce9 40%, #03037e);
+        border: 2px solid #02023a; box-shadow: inset 0 2px 0 #ffffff3a, 0 14px 34px #0007;
+        display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 38px; color: var(--gold);
+        text-shadow: 2px 2px 0 #000; }
+      #s1 .hero { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding-bottom: 74px; }
+      #s1 .kicker { display: flex; align-items: center; gap: 18px; }
+      #s1 .kicker .rule { width: 84px; height: 2px; background: linear-gradient(90deg, transparent, #ffcc5799); }
+      #s1 .kicker .rule.r { transform: scaleX(-1); }
+      #s1 h1 { font-family: var(--display); font-weight: 800; font-size: 244px; line-height: 0.94; letter-spacing: 0.01em;
+        filter: drop-shadow(0 14px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 70px rgba(255, 204, 87, 0.36)); padding: 0 20px; }
+      #s1 .subline { font-family: var(--display); font-weight: 600; font-size: 46px; color: var(--cream); letter-spacing: 0.01em; }
+      #s1 .pillrow { display: flex; align-items: center; gap: 18px; margin-top: 10px; }
+      #s1 .playdot { width: 76px; height: 76px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 12px 34px #ffcc5740, inset 0 -4px 0 #b9891f; }
+      #s1 .playdot svg { width: 30px; height: 30px; fill: #01022b; margin-left: 5px; }
+      #s1 .dur { font-family: var(--value); font-weight: 600; font-size: 30px; letter-spacing: 0.14em; color: #ffffffcc; text-transform: uppercase; }
+
+      /* ---------- scene 2: setup ---------- */
+      #s2 { background: linear-gradient(180deg, #05064d 0%, #01022b 62%, #000016 100%); }
+      #s2 .wrap { position: absolute; left: 112px; right: 112px; top: 132px; bottom: 132px; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+      #s2 .col-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 26px; }
+      #s2 h2 { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: 1.05; }
+      .p-card { display: flex; align-items: center; gap: 22px; height: 124px; padding: 0 26px; margin-bottom: 18px;
+        border-radius: 20px; background: linear-gradient(180deg, #ffffff12, #ffffff06); border: 1.5px solid #ffffff20;
+        box-shadow: 0 16px 34px #0006; }
+      .p-card .avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 32px; color: #04061f; flex: none; }
+      .p-card .pname { font-weight: 600; font-size: 34px; flex: 1; }
+      .p-card .pscore { font-family: var(--value); font-weight: 600; font-size: 34px; color: #ffffffb0; }
+      .keycap { width: 64px; height: 64px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 32px; color: #fff; background: #ffffff12; border: 1.5px solid #ffffff2c;
+        box-shadow: inset 0 -4px 0 #0006; }
+      .keycap.lit { background: var(--gold); color: #01022b; border-color: var(--gold-hi); box-shadow: 0 0 0 4px #ffcc5733, 0 10px 26px #ffcc5755; }
+      .board-panel { border-radius: 22px; background: #ffffff09; border: 1.5px solid #ffffff1c; padding: 22px; box-shadow: 0 20px 44px #0007; }
+      .board-row { display: flex; align-items: center; gap: 18px; height: 104px; padding: 0 22px; margin-bottom: 14px; border-radius: 16px;
+        background: #ffffff0a; border: 1.5px solid #ffffff16; }
+      .board-row:last-child { margin-bottom: 0; }
+      .board-row .thumb { width: 56px; height: 56px; border-radius: 12px; background: linear-gradient(180deg, #1010ff, #04048a);
+        display: flex; align-items: center; justify-content: center; font-family: var(--value); font-weight: 700; font-size: 20px; color: var(--gold); flex: none; }
+      .board-row .bname { font-weight: 600; font-size: 32px; flex: 1; }
+      .board-row .bmeta { font-size: 21px; color: #ffffff99; }
+      .board-row.selected { background: linear-gradient(180deg, #0b12f3, #0509a8); border-color: var(--gold); box-shadow: 0 0 0 2px #ffcc5755, 0 18px 36px #0007; }
+      .sel-chip { position: absolute; right: 30px; top: -18px; background: var(--gold); color: #01022b; font-family: var(--value); font-weight: 700;
+        font-size: 20px; letter-spacing: 0.14em; padding: 6px 14px; border-radius: 999px; box-shadow: 0 8px 20px #0007; }
+
+      /* ---------- scene 3: clue + buzz ---------- */
+      #s3 { background: linear-gradient(180deg, #060650 0%, #01022b 62%, #000014 100%); }
+      #s3 .head { position: absolute; left: 112px; top: 128px; }
+      #s3 h2 { font-family: var(--display); font-weight: 800; font-size: 54px; margin-top: 12px; }
+      .mini-board { position: absolute; left: 112px; top: 310px; width: 690px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+      .mini-cat { height: 98px; border-radius: 10px; background: linear-gradient(180deg, #0808c8, #04048a); border: 1.5px solid #02023a;
+        display: flex; align-items: center; justify-content: center; text-align: center; padding: 6px;
+        font-family: var(--value); font-weight: 600; font-size: 17px; letter-spacing: 0.04em; text-transform: uppercase; color: #ffe9b0; }
+      .mini-tile { height: 96px; border-radius: 10px; background: linear-gradient(180deg, #0d0df5, #060ce9 40%, #04049a);
+        border: 1.5px solid #02023a; box-shadow: inset 0 2px 0 #ffffff30; display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 34px; color: var(--gold); text-shadow: 2px 2px 0 #000; }
+      .mini-tile.picked { border-color: var(--gold); box-shadow: 0 0 0 4px #ffcc5766, 0 0 44px #ffcc5788; background: linear-gradient(180deg, #1a1aff, #0a12d8); }
+      .tap-ring { position: absolute; left: 389px; top: 690px; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+        border: 4px solid var(--gold); box-shadow: 0 0 26px #ffcc57aa; }
+      .clue-card { position: absolute; left: 900px; top: 236px; width: 900px; border-radius: 26px; overflow: hidden;
+        background: linear-gradient(180deg, #0e0ef8 0%, #060ce9 45%, #03036e 100%);
+        border: 2.5px solid #ffcc5777; box-shadow: 0 30px 70px #0009, inset 0 2px 0 #ffffff33; }
+      .clue-card .cc-head { display: flex; align-items: center; gap: 18px; padding: 22px 34px; background: #00000052; border-bottom: 1.5px solid #ffffff1f; }
+      .clue-card .cc-cat { font-family: var(--value); font-weight: 600; font-size: 26px; letter-spacing: 0.18em; color: var(--gold); text-transform: uppercase; }
+      .clue-card .cc-val { font-family: var(--value); font-weight: 700; font-size: 34px; color: #fff; }
+      .clue-card .cc-body { padding: 46px 48px 40px; text-align: center; }
+      .clue-card .cc-q { font-family: var(--display); font-weight: 700; font-size: 50px; line-height: 1.24; text-wrap: balance; }
+      .clue-card .cc-answer { margin: 26px 44px 0; padding: 16px 22px; border-radius: 14px; background: #00000038; border: 1.5px solid #ffcc5766;
+        font-family: var(--display); font-weight: 700; font-size: 34px; color: var(--gold); text-align: center; }
+      .buzz-band { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 20px 20px;
+        background: linear-gradient(180deg, #ffe08a, #ffcc57 52%, #d7a94b); color: #01022b; box-shadow: inset 0 2px 0 #fff8, 0 14px 30px #0007; }
+      .buzz-band .blabel { font-family: var(--value); font-weight: 700; font-size: 34px; letter-spacing: 0.18em; }
+      .buzz-band .keys { display: flex; gap: 10px; }
+      .buzz-band .k { width: 46px; height: 46px; border-radius: 10px; background: #01022b; color: #ffcc57; display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 25px; box-shadow: inset 0 -3px 0 #0009; }
+      .buzz-band .k.hot { background: #fff; color: #01022b; box-shadow: 0 0 0 4px #01022b33; }
+      .buzzed-chip { position: absolute; right: 44px; bottom: 152px; display: flex; align-items: center; gap: 14px; padding: 14px 22px;
+        border-radius: 16px; background: #01022b; border: 2px solid var(--rose); box-shadow: 0 16px 36px #000a; font-weight: 600; font-size: 27px; }
+      .buzzed-chip .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--rose); }
+
+      /* ---------- scene 4: scoring ---------- */
+      #s4 { background: radial-gradient(1000px 520px at 50% 20%, #1720ff40, transparent 72%), linear-gradient(180deg, #05064d 0%, #01022b 64%, #000014 100%); }
+      #s4 .head { position: absolute; left: 0; right: 0; top: 118px; text-align: center; }
+      #s4 h2 { font-family: var(--display); font-weight: 800; font-size: 62px; margin-top: 10px; }
+      #s4 h2 .dot { color: var(--gold); }
+      .score-row { position: absolute; left: 118px; right: 118px; top: 300px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 42px; }
+      .sc-card { position: relative; border-radius: 24px; padding: 30px 30px 26px; min-height: 440px;
+        background: linear-gradient(180deg, #ffffff11, #ffffff05); border: 2px solid #ffffff22; box-shadow: 0 24px 50px #0008; overflow: hidden; }
+      .sc-card .bar { position: absolute; left: 0; right: 0; top: 0; height: 9px; }
+      .sc-card .top { display: flex; align-items: center; gap: 16px; }
+      .sc-card .dot { width: 24px; height: 24px; border-radius: 50%; flex: none; }
+      .sc-card .nm { font-weight: 600; font-size: 36px; flex: 1; }
+      .sc-card .scorebox { position: relative; height: 118px; margin-top: 26px; }
+      .sc-card .score { position: absolute; left: 0; top: 0; font-family: var(--value); font-weight: 700; font-size: 96px; line-height: 1; letter-spacing: 0.01em; }
+      .sc-card .score.neg { color: #ffb3bd; }
+      .sc-card .delta { position: absolute; right: 0; top: 24px; font-family: var(--value); font-weight: 700; font-size: 40px; }
+      .sc-card .status { position: absolute; left: 30px; right: 30px; bottom: 26px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 12px; font-family: var(--value); font-weight: 700;
+        font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; border: 2px solid transparent; }
+      .badge.good { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+      .badge.bad { background: #7f1d1d; border-color: #f87171; color: #fee2e2; }
+      .badge.lock { background: #1f2937; border-color: #9ca3af; color: #e5e7eb; }
+      .badge.steal { background: #ffcc57; border-color: #fff3c7; color: #01022b; }
+      .badge .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+      .sc-card .hint { position: absolute; left: 30px; right: 30px; bottom: 30px; font-size: 23px; color: #ffffff8c; }
+      .steal-arrow { position: absolute; left: 42%; top: 250px; width: 220px; height: 70px; }
+      .steal-arrow path { stroke: var(--gold); stroke-width: 5; fill: none; stroke-dasharray: 12 10; stroke-linecap: round; }
+
+      /* ---------- scene 5: daily double ---------- */
+      #s5 { background: radial-gradient(1100px 620px at 50% 42%, #1c23ff55, transparent 72%), linear-gradient(180deg, #05054e 0%, #01022b 68%, #000012 100%); }
+      #s5 .rays { position: absolute; left: 50%; top: 54%; width: 2200px; height: 2200px; margin: -1100px 0 0 -1100px;
+        background: conic-gradient(from 0deg, transparent 0deg, #ffcc5718 12deg, transparent 24deg, transparent 60deg, #4050ff22 72deg, transparent 84deg,
+          transparent 120deg, #ffcc5714 132deg, transparent 144deg, transparent 180deg, #4050ff20 192deg, transparent 204deg,
+          transparent 240deg, #ffcc5716 252deg, transparent 264deg, transparent 300deg, #4050ff18 312deg, transparent 324deg); opacity: 0.85; }
+      #s5 .head { position: absolute; left: 0; right: 0; top: 106px; text-align: center; }
+      #s5 .dd-word { font-family: var(--display); font-weight: 800; font-size: 132px; line-height: 0.98; letter-spacing: 0.03em; filter: drop-shadow(0 10px 0 #0009) drop-shadow(0 0 50px #ffcc5744); }
+      #s5 .dd-sub { margin-top: 12px; font-family: var(--value); font-weight: 600; font-size: 24px; letter-spacing: 0.3em; color: #ffffffb8; text-transform: uppercase; }
+      .wager-panel { position: absolute; left: 350px; top: 388px; width: 1220px; border-radius: 26px; padding: 34px 46px 36px;
+        background: linear-gradient(180deg, #ffffff10, #ffffff06); border: 2px solid #ffcc5766; box-shadow: 0 30px 70px #0009; }
+      .wager-panel .wp-label { font-family: var(--value); font-weight: 600; font-size: 23px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+      .wager-panel .players { display: flex; gap: 16px; margin-top: 14px; }
+      .wager-panel .pchip { display: flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 14px; background: #ffffff0c; border: 2px solid #ffffff22; font-weight: 600; font-size: 28px; }
+      .wager-panel .pchip .dot { width: 16px; height: 16px; border-radius: 50%; }
+      .wager-panel .pchip.sel { background: var(--gold); color: #01022b; border-color: #fff1c0; }
+      .wager-panel .wager-row { display: flex; align-items: center; gap: 26px; margin-top: 28px; }
+      .wager-panel .winput { width: 380px; height: 118px; border-radius: 18px; background: #ffcc57; display: flex; align-items: center; justify-content: center;
+        font-family: var(--value); font-weight: 700; font-size: 78px; color: #01022b; box-shadow: inset 0 -5px 0 #b9891f, 0 16px 36px #0007; }
+      .wager-panel .quick { display: flex; gap: 12px; }
+      .wager-panel .qbtn { padding: 14px 24px; border-radius: 12px; background: #ffffff10; border: 1.5px solid #ffffff2c; font-weight: 600; font-size: 25px; }
+      .wager-panel .qbtn.max { border-color: var(--gold); color: var(--gold); }
+      .wager-panel .lockbtn { margin-left: auto; padding: 22px 38px; border-radius: 16px; background: var(--gold); color: #01022b;
+        font-family: var(--value); font-weight: 700; font-size: 30px; letter-spacing: 0.12em; text-transform: uppercase; box-shadow: inset 0 -5px 0 #b9891f, 0 16px 34px #0008; }
+      .wager-panel .whelp { margin-top: 20px; font-size: 24px; color: #ffffff9c; }
+      .dd-clue { position: absolute; left: 300px; top: 356px; width: 1320px; border-radius: 26px; overflow: hidden;
+        background: linear-gradient(180deg, #0f0ff9 0%, #060ce9 44%, #03036e 100%); border: 3px solid #ffcc57aa; box-shadow: 0 34px 80px #000a; }
+      .dd-clue .ddc-head { display: flex; align-items: center; justify-content: space-between; padding: 22px 40px; background: #00000055; border-bottom: 1.5px solid #ffffff1f; }
+      .dd-clue .ddc-head .cat { font-family: var(--value); font-weight: 600; font-size: 26px; letter-spacing: 0.18em; color: var(--gold); }
+      .dd-clue .ddc-head .wager { font-family: var(--value); font-weight: 700; font-size: 36px; color: #fff; }
+      .dd-clue .ddc-body { padding: 42px 64px 46px; text-align: center; }
+      .dd-clue .ddc-q { font-family: var(--display); font-weight: 700; font-size: 50px; line-height: 1.24; text-wrap: balance; }
+      .dd-clue .ddc-a { margin: 28px auto 0; display: inline-block; padding: 16px 36px; border-radius: 14px; background: #01022b;
+        border: 2px solid var(--gold); font-family: var(--display); font-weight: 700; font-size: 40px; color: var(--gold); }
+      .dd-tag { position: absolute; left: 50%; top: 238px; transform: translateX(-50%); background: var(--gold); color: #01022b;
+        font-family: var(--value); font-weight: 700; font-size: 26px; letter-spacing: 0.2em; padding: 8px 22px; border-radius: 999px; }
+
+      /* ---------- scene 6: final jeopardy ---------- */
+      #s6 { background: radial-gradient(1000px 600px at 24% 30%, #1720ff3d, transparent 72%), linear-gradient(180deg, #05064d 0%, #01022b 64%, #000014 100%); }
+      #s6 .head { position: absolute; left: 112px; top: 126px; display: flex; align-items: center; gap: 24px; }
+      #s6 h2 { font-family: var(--display); font-weight: 800; font-size: 62px; }
+      #s6 .cat-pill { padding: 10px 20px; border-radius: 12px; background: var(--gold); color: #01022b; font-family: var(--value); font-weight: 700;
+        font-size: 24px; letter-spacing: 0.14em; }
+      #s6 .left { position: absolute; left: 112px; top: 274px; width: 800px; display: flex; flex-direction: column; gap: 20px; }
+      .fw-row { position: relative; border-radius: 20px; padding: 20px 24px; background: #ffffff0b; border: 2px solid #ffffff1e; box-shadow: 0 16px 36px #0006; }
+      .fw-row .top { display: flex; align-items: center; gap: 14px; }
+      .fw-row .dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+      .fw-row .nm { font-weight: 600; font-size: 30px; flex: 1; }
+      .fw-row .score { font-family: var(--value); font-weight: 600; font-size: 32px; color: #ffffffb8; }
+      .fw-row .score.new { color: var(--gold); }
+      .fw-row .bottom { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+      .fw-row .wbox { height: 62px; padding: 0 22px; min-width: 190px; border-radius: 12px; background: #ffcc57; color: #01022b;
+        display: inline-flex; align-items: center; justify-content: center; font-family: var(--value); font-weight: 700; font-size: 36px; }
+      .fw-row .wlabel { font-family: var(--value); font-weight: 600; font-size: 20px; letter-spacing: 0.16em; color: #ffffff9c; text-transform: uppercase; }
+      .fw-row .mark { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 12px;
+        font-family: var(--value); font-weight: 700; font-size: 26px; letter-spacing: 0.08em; }
+      .fw-row .mark.good { background: #14532d; border: 2px solid #4ade80; color: #dcfce7; }
+      .fw-row .mark.bad { background: #7f1d1d; border: 2px solid #f87171; color: #fee2e2; }
+      .fw-row .mark .ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+      .fw-row.locked { border-color: #4ade8055; }
+      .fw-row.missed { border-color: #f8717155; }
+      #s6 .final-clue { position: absolute; left: 980px; top: 274px; width: 828px; border-radius: 24px; overflow: hidden;
+        background: linear-gradient(180deg, #1010f9 0%, #060ce9 44%, #03036e 100%); border: 2.5px solid #ffcc5788; box-shadow: 0 30px 70px #0009; }
+      #s6 .final-clue .fc-head { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; background: #00000055; border-bottom: 1.5px solid #ffffff1f; }
+      #s6 .final-clue .fc-head .cat { font-family: var(--value); font-weight: 600; font-size: 24px; letter-spacing: 0.18em; color: var(--gold); }
+      #s6 .final-clue .fc-head .tag { font-size: 21px; color: #ffffffb0; font-weight: 500; }
+      #s6 .final-clue .fc-body { padding: 34px 40px 38px; text-align: center; }
+      #s6 .final-clue .fc-q { font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1.26; text-wrap: balance; }
+      #s6 .final-clue .fc-a { margin-top: 24px; display: inline-block; padding: 14px 28px; border-radius: 12px; background: #01022b; border: 2px solid var(--gold);
+        font-family: var(--display); font-weight: 700; font-size: 32px; color: var(--gold); }
+      #s6 .lock-cta { position: absolute; left: 112px; top: 832px; display: flex; align-items: center; gap: 18px; padding: 16px 28px; border-radius: 16px;
+        background: var(--gold); color: #01022b; font-family: var(--value); font-weight: 700; font-size: 28px; letter-spacing: 0.1em; text-transform: uppercase;
+        box-shadow: inset 0 -4px 0 #b9891f, 0 14px 30px #0008; }
+
+      /* ---------- scene 7: end card ---------- */
+      #s7 { background: radial-gradient(1100px 620px at 50% 42%, #232dff55, transparent 70%), linear-gradient(180deg, #05064e 0%, #01022b 68%, #000012 100%); }
+      #s7 .hero { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding-bottom: 70px; }
+      #s7 .crown-wrap { width: 196px; height: 150px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+      #s7 .crown-wrap svg { width: 180px; height: 150px; overflow: visible; filter: drop-shadow(0 10px 24px #ffcc5755); }
+      #s7 .eyebrow { font-size: 24px; letter-spacing: 0.32em; }
+      #s7 h2 { font-family: var(--display); font-weight: 800; font-size: 120px; line-height: 1; letter-spacing: 0.01em; filter: drop-shadow(0 10px 0 #0008); }
+      #s7 .winner-line { font-family: var(--display); font-weight: 600; font-size: 42px; color: var(--cream); }
+      #s7 .winner-line span { color: var(--gold); }
+      #s7 .url { margin-top: 16px; display: inline-flex; align-items: center; gap: 14px; padding: 16px 34px; border-radius: 999px;
+        background: #01022b; border: 2px solid #ffcc5788; font-family: var(--value); font-weight: 600; font-size: 34px; letter-spacing: 0.1em; color: #fff; box-shadow: 0 18px 40px #0008; }
+      #s7 .url .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 14px var(--mint); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="30" data-width="1920" data-height="1080">
+
+      <!-- persistent stage (untimed) -->
+      <div id="bg" data-layout-ignore>
+        <div class="beam" id="beam1"></div>
+        <div class="beam b2" id="beam2"></div>
+      </div>
+
+      <!-- 1 · Title -->
+      <section id="s1" class="clip" data-start="0" data-duration="3.7" data-track-index="0"
+        data-vtt="Welcome to game night. Here's how to play Jeopardy." data-vtt-start="0.35" data-vtt-end="3.422">
+        <div class="tiles" data-layout-ignore>
+          <div class="tile-chip" id="t1" style="left:96px; top:180px">$200</div>
+          <div class="tile-chip" id="t2" style="left:220px; top:800px">$600</div>
+          <div class="tile-chip" id="t3" style="right:104px; top:190px">$400</div>
+          <div class="tile-chip" id="t4" style="right:236px; top:812px">$800</div>
+          <div class="tile-chip" id="t5" style="left:1690px; top:470px">$1000</div>
+          <div class="tile-chip" id="t6" style="left:64px; top:490px">$200</div>
+        </div>
+        <div class="hero">
+          <div class="kicker" id="s1-kicker">
+            <span class="rule"></span>
+            <span class="eyebrow">Self-hosted game night</span>
+            <span class="rule r"></span>
+          </div>
+          <h1 id="s1-title" class="gold-text">JEOPARDY!</h1>
+          <div class="subline" id="s1-sub">How to play — in 30 seconds</div>
+          <div class="pillrow" id="s1-pill">
+            <span class="playdot"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></span>
+            <span class="dur">Setup · Buzzers · Scoring · Final</span>
+          </div>
+        </div>
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s1-cap"><span class="spark"></span><span>Welcome to game night. Here's how to play Jeopardy.</span></div>
+        </div>
+      </section>
+
+      <!-- 2 · Setup -->
+      <section id="s2" class="clip" data-start="3.7" data-duration="4.5" data-track-index="0"
+        data-vtt="Add two to four players, give each a buzzer key, then pick a board." data-vtt-start="3.95" data-vtt-end="8.067">
+        <div class="wrap">
+          <div>
+            <div class="col-head" id="s2-h1">
+              <span class="step-badge"><span class="num">1</span>Setup</span>
+              <h2>Set the players</h2>
+            </div>
+            <div class="p-card" id="s2-p1">
+              <span class="avatar" style="background:#ff5470">P</span>
+              <span class="pname">Player 1</span>
+              <span class="pscore">$0</span>
+              <span class="keycap" id="s2-k1">A</span>
+            </div>
+            <div class="p-card" id="s2-p2">
+              <span class="avatar" style="background:#3ddad7">P</span>
+              <span class="pname">Player 2</span>
+              <span class="pscore">$0</span>
+              <span class="keycap" id="s2-k2">F</span>
+            </div>
+            <div class="p-card" id="s2-p3">
+              <span class="avatar" style="background:#ffcc57">P</span>
+              <span class="pname">Player 3</span>
+              <span class="pscore">$0</span>
+              <span class="keycap" id="s2-k3">L</span>
+            </div>
+          </div>
+          <div>
+            <div class="col-head" id="s2-h2">
+              <span class="step-badge"><span class="num">2</span>Pick a board</span>
+              <h2>Choose a game set</h2>
+            </div>
+            <div class="board-panel" id="s2-boards">
+              <div class="board-row">
+                <span class="thumb">B</span>
+                <span class="bname">Olympic Games</span>
+                <span class="bmeta">36 clues</span>
+              </div>
+              <div class="board-row selected" id="s2-board-sel">
+                <span class="sel-chip">✓ Selected</span>
+                <span class="thumb">B</span>
+                <span class="bname">Outer Space</span>
+                <span class="bmeta">36 clues</span>
+              </div>
+              <div class="board-row">
+                <span class="thumb">B</span>
+                <span class="bname">Dinosaurs</span>
+                <span class="bmeta">36 clues</span>
+              </div>
+              <div class="board-row">
+                <span class="thumb">B</span>
+                <span class="bname">Marvel Universe</span>
+                <span class="bmeta">36 clues</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s2-cap"><span class="spark"></span><span>Add two to four players, give each a buzzer key, then pick a board.</span></div>
+        </div>
+      </section>
+
+      <!-- 3 · Play a clue -->
+      <section id="s3" class="clip" data-start="8.2" data-duration="3.8" data-track-index="0"
+        data-vtt="Tap a dollar tile, read the clue aloud, and buzz in." data-vtt-start="8.45" data-vtt-end="11.778">
+        <div class="head" id="s3-head">
+          <span class="step-badge"><span class="num">3</span>Play a clue</span>
+          <h2>Pick a tile, then buzz in</h2>
+        </div>
+        <div class="mini-board" id="s3-board">
+          <div class="mini-cat">Space</div><div class="mini-cat">Planets</div><div class="mini-cat">Stars</div><div class="mini-cat">History</div><div class="mini-cat">Movies</div>
+          <div class="mini-tile">$200</div><div class="mini-tile">$200</div><div class="mini-tile">$200</div><div class="mini-tile">$200</div><div class="mini-tile">$200</div>
+          <div class="mini-tile">$400</div><div class="mini-tile">$400</div><div class="mini-tile">$400</div><div class="mini-tile">$400</div><div class="mini-tile">$400</div>
+          <div class="mini-tile">$600</div><div class="mini-tile picked" id="s3-picked">$600</div><div class="mini-tile">$600</div><div class="mini-tile">$600</div><div class="mini-tile">$600</div>
+          <div class="mini-tile">$800</div><div class="mini-tile">$800</div><div class="mini-tile">$800</div><div class="mini-tile">$800</div><div class="mini-tile">$800</div>
+          <div class="mini-tile">$1000</div><div class="mini-tile">$1000</div><div class="mini-tile">$1000</div><div class="mini-tile">$1000</div><div class="mini-tile">$1000</div>
+        </div>
+        <div class="tap-ring" id="s3-ring"></div>
+
+        <div class="clue-card" id="s3-card">
+          <div class="cc-head">
+            <span class="cc-cat">Planets</span>
+            <span class="cc-val">$600</span>
+          </div>
+          <div class="cc-body">
+            <div class="cc-q">This planet's bright rings are made mostly of ice and rock.</div>
+          </div>
+          <div class="buzz-band" id="s3-band">
+            <span class="blabel">BUZZ IN</span>
+            <span class="keys" id="s3-keys">
+              <span class="k" id="s3-ka">A</span>
+              <span class="k">F</span>
+              <span class="k">L</span>
+            </span>
+          </div>
+        </div>
+        <div class="buzzed-chip" id="s3-buzzed"><span class="dot"></span><span>Player 1 buzzed in</span></div>
+
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s3-cap"><span class="spark"></span><span>Tap a dollar tile, read the clue aloud, and buzz in.</span></div>
+        </div>
+      </section>
+
+      <!-- 4 · Scoring + steal -->
+      <section id="s4" class="clip" data-start="12.0" data-duration="4.8" data-track-index="0"
+        data-vtt="Correct adds the value. Wrong subtracts it and locks that player out." data-vtt-start="12.25" data-vtt-end="16.559">
+        <div class="head" id="s4-head">
+          <span class="eyebrow">Host scores every answer</span>
+          <h2>Correct adds <span class="dot">·</span> Wrong subtracts</h2>
+        </div>
+        <div class="score-row" id="s4-row">
+          <div class="sc-card" id="s4-c1">
+            <div class="bar" style="background:#ff5470"></div>
+            <div class="top"><span class="dot" style="background:#ff5470"></span><span class="nm">Player 1</span><span class="keycap">A</span></div>
+            <div class="scorebox">
+              <span class="score" id="s4-s1-old">$0</span>
+              <span class="score" id="s4-s1-new">$600</span>
+              <span class="delta" id="s4-d1" style="color:#86efac">+$600</span>
+            </div>
+            <div class="status" id="s4-st1"><span class="badge good"><svg class="ico" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>Correct</span></div>
+            <div class="hint" id="s4-h1">Pick a tile to score it</div>
+          </div>
+          <div class="sc-card" id="s4-c2">
+            <div class="bar" style="background:#3ddad7"></div>
+            <div class="top"><span class="dot" style="background:#3ddad7"></span><span class="nm">Player 2</span><span class="keycap">F</span></div>
+            <div class="scorebox">
+              <span class="score" id="s4-s2-old">$0</span>
+              <span class="score neg" id="s4-s2-new">−$600</span>
+              <span class="delta" id="s4-d2" style="color:#fca5a5">−$600</span>
+            </div>
+            <div class="status" id="s4-st2"><span class="badge bad"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>Wrong</span><span class="badge lock" id="s4-lock2">Locked out</span></div>
+            <div class="hint" id="s4-h2">Pick a tile to score it</div>
+          </div>
+          <div class="sc-card" id="s4-c3">
+            <div class="bar" style="background:#ffcc57"></div>
+            <div class="top"><span class="dot" style="background:#ffcc57"></span><span class="nm">Player 3</span><span class="keycap" id="s4-k3">L</span></div>
+            <div class="scorebox">
+              <span class="score">$0</span>
+            </div>
+            <div class="status" id="s4-st3"><span class="badge steal" id="s4-steal3">Steal open · press L</span></div>
+            <div class="hint" id="s4-h3">Pick a tile to score it</div>
+          </div>
+        </div>
+        <svg class="steal-arrow" id="s4-arrow" viewBox="0 0 220 70"><path d="M8 46 C60 8, 150 8, 208 44 M188 20 L210 45 L180 52"/></svg>
+
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s4-cap"><span class="spark"></span><span>Correct adds the value. Wrong subtracts it and locks that player out.</span></div>
+        </div>
+      </section>
+
+      <!-- 5 · Daily Double -->
+      <section id="s5" class="clip" data-start="16.8" data-duration="5.25" data-track-index="0"
+        data-vtt="On a Daily Double, wager up to the player's score or the round maximum." data-vtt-start="17.05" data-vtt-end="21.829">
+        <div class="rays" id="s5-rays" data-layout-ignore></div>
+        <div class="head" id="s5-head">
+          <div class="dd-word gold-text">DAILY DOUBLE</div>
+          <div class="dd-sub">One player · One wager · No steal</div>
+        </div>
+
+        <div class="wager-panel" id="s5-wager">
+          <div class="wp-label">Who answers?</div>
+          <div class="players">
+            <span class="pchip sel"><span class="dot" style="background:#ff5470"></span>Player 1 · $600</span>
+            <span class="pchip"><span class="dot" style="background:#3ddad7"></span>Player 2 · $0</span>
+            <span class="pchip"><span class="dot" style="background:#ffcc57"></span>Player 3 · −$600</span>
+          </div>
+          <div class="wager-row">
+            <div class="winput" id="s5-input">$600</div>
+            <div class="quick" id="s5-quick">
+              <span class="qbtn">$0</span>
+              <span class="qbtn">Half</span>
+              <span class="qbtn max">Max $600</span>
+            </div>
+            <span class="lockbtn" id="s5-lock">Lock wager</span>
+          </div>
+          <div class="whelp" id="s5-help">Max wager = the greater of the player's score or the round maximum.</div>
+        </div>
+
+        <div class="dd-clue" id="s5-clue">
+          <div class="ddc-head">
+            <span class="cat">PLANETS</span>
+            <span class="wager">WAGER $600</span>
+          </div>
+          <div class="ddc-body">
+            <div class="ddc-q">This gas giant's Great Red Spot is a storm bigger than Earth.</div>
+            <div class="ddc-a" id="s5-answer">What is Jupiter?</div>
+          </div>
+        </div>
+
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s5-cap"><span class="spark"></span><span>On a Daily Double, wager up to the player's score or the round maximum.</span></div>
+        </div>
+      </section>
+
+      <!-- 6 · Final Jeopardy -->
+      <section id="s6" class="clip" data-start="22.05" data-duration="5.4" data-track-index="0"
+        data-vtt="Lock Final wagers, reveal the clue, and mark each player right or wrong." data-vtt-start="22.3" data-vtt-end="27.228">
+        <div class="head" id="s6-head">
+          <h2 class="gold-text">FINAL JEOPARDY!</h2>
+          <span class="cat-pill">WORLD HISTORY</span>
+        </div>
+
+        <div class="left" id="s6-left">
+          <div class="fw-row" id="s6-r1">
+            <div class="top">
+              <span class="dot" style="background:#ff5470"></span>
+              <span class="nm">Player 1</span>
+              <span class="score" id="s6-sc1-old">$600</span>
+              <span class="score new" id="s6-sc1-new">$900</span>
+            </div>
+            <div class="bottom">
+              <span class="wlabel">Wager</span>
+              <span class="wbox" id="s6-w1">$300</span>
+              <span class="mark good" id="s6-m1"><svg class="ico" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>+$300</span>
+            </div>
+          </div>
+          <div class="fw-row" id="s6-r2">
+            <div class="top">
+              <span class="dot" style="background:#3ddad7"></span>
+              <span class="nm">Player 2</span>
+              <span class="score" id="s6-sc2-old">$0</span>
+              <span class="score new" id="s6-sc2-new">−$400</span>
+            </div>
+            <div class="bottom">
+              <span class="wlabel">Wager</span>
+              <span class="wbox" id="s6-w2">$400</span>
+              <span class="mark bad" id="s6-m2"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>−$400</span>
+            </div>
+          </div>
+          <div class="fw-row" id="s6-r3">
+            <div class="top">
+              <span class="dot" style="background:#ffcc57"></span>
+              <span class="nm">Player 3</span>
+              <span class="score" id="s6-sc3-old">$0</span>
+              <span class="score new" id="s6-sc3-new">$200</span>
+            </div>
+            <div class="bottom">
+              <span class="wlabel">Wager</span>
+              <span class="wbox" id="s6-w3">$200</span>
+              <span class="mark good" id="s6-m3"><svg class="ico" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5 10-11"/></svg>+$200</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-cta" id="s6-lock">Lock wagers &amp; reveal clue</div>
+
+        <div class="final-clue" id="s6-clue">
+          <div class="fc-head">
+            <span class="cat">WORLD HISTORY</span>
+            <span class="tag">Final clue</span>
+          </div>
+          <div class="fc-body">
+            <div class="fc-q">Built over centuries to guard China's north, this stone wall stretches thousands of miles.</div>
+            <div class="fc-a" id="s6-answer">What is the Great Wall of China?</div>
+          </div>
+        </div>
+
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s6-cap"><span class="spark"></span><span>Lock Final wagers, reveal the clue, and mark each player right or wrong.</span></div>
+        </div>
+      </section>
+
+      <!-- 7 · End card -->
+      <section id="s7" class="clip" data-start="27.45" data-duration="2.55" data-track-index="0"
+        data-vtt="Crown the winner. Game on!" data-vtt-start="27.75" data-vtt-end="29.606">
+        <div class="hero">
+          <div class="crown-wrap" id="s7-crown">
+            <svg viewBox="0 0 180 150" aria-hidden="true">
+              <defs>
+                <linearGradient id="crownGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#fff3c4"/><stop offset="0.5" stop-color="#ffcc57"/><stop offset="1" stop-color="#c9952b"/>
+                </linearGradient>
+              </defs>
+              <path d="M18 116 L8 40 L52 78 L90 18 L128 78 L172 40 L162 116 Z" fill="url(#crownGrad)" stroke="#6b4c0a" stroke-width="5" stroke-linejoin="round"/>
+              <rect x="18" y="116" width="144" height="24" rx="8" fill="url(#crownGrad)" stroke="#6b4c0a" stroke-width="5"/>
+              <circle cx="8" cy="36" r="11" fill="#fff3c4" stroke="#6b4c0a" stroke-width="4"/>
+              <circle cx="90" cy="16" r="13" fill="#fff3c4" stroke="#6b4c0a" stroke-width="4"/>
+              <circle cx="172" cy="36" r="11" fill="#fff3c4" stroke="#6b4c0a" stroke-width="4"/>
+              <circle cx="62" cy="128" r="6" fill="#ff5470"/>
+              <circle cx="90" cy="128" r="6" fill="#3ddad7"/>
+              <circle cx="118" cy="128" r="6" fill="#ff5470"/>
+            </svg>
+          </div>
+          <div class="eyebrow" id="s7-eye">Crown the winner</div>
+          <h2 id="s7-title" class="gold-text">Game on!</h2>
+          <div class="winner-line" id="s7-win">Rematch or pick a new board — <span>setup takes seconds.</span></div>
+          <div class="url" id="s7-url"><span class="dot"></span>jeopardy.silverwulf.com</div>
+        </div>
+        <div class="cap" data-layout-allow-caption-zone>
+          <div class="cap-pill" id="s7-cap"><span class="spark"></span><span>Crown the winner. Game on!</span></div>
+        </div>
+      </section>
+
+      <!-- persistent chrome -->
+      <div id="chrome">
+        <div id="brand"><span class="mark">J</span><span class="word">JEOPARDY!</span></div>
+        <div id="chrome-right"><span class="dot"></span><span>How to play · 30 seconds</span></div>
+        <div id="progress-track"><div id="progress-fill"></div></div>
+      </div>
+      <div id="vignette"></div>
+      <div id="flash"></div>
+      <audio id="vo" class="clip" src="assets/vo/narration.wav" data-start="0" data-duration="30" data-track-index="1" data-volume="1"></audio>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const $ = (s) => document.querySelector(s);
+      const set = (sel, vars, t) => tl.set(sel, vars, t);
+      const to = (sel, vars, t) => tl.to(sel, vars, t);
+      const fadeIn = (sel, t, dur = 0.45, y = 26) => tl.fromTo(sel, { opacity: 0, y }, { opacity: 1, y: 0, duration: dur, ease: "expo.out" }, t);
+
+      // ----- global ambience + progress -----
+      tl.fromTo("#progress-fill", { scaleX: 0 }, { scaleX: 1, duration: 30, ease: "none" }, 0);
+      tl.fromTo("#beam1", { x: -120, rotation: -8 }, { x: 260, rotation: 6, duration: 30, ease: "sine.inOut" }, 0);
+      tl.fromTo("#beam2", { x: 180, rotation: 4 }, { x: -220, rotation: -6, duration: 30, ease: "sine.inOut" }, 0);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.2, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 3.64);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.18, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 8.14);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.18, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 11.94);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.18, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 16.74);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.18, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 21.99);
+      tl.fromTo("#flash", { opacity: 0 }, { opacity: 0.18, duration: 0.11, ease: "power2.out", yoyo: true, repeat: 1 }, 27.39);
+
+      // ================= SCENE 1 · title (0 – 3.7) =================
+      gsap.set(["#s1-kicker", "#s1-sub", "#s1-pill"], { opacity: 0 });
+      gsap.set("#s1-title", { opacity: 0 });
+      gsap.set(".tile-chip", { opacity: 0 });
+      gsap.set("#s1-cap", { opacity: 0, y: 16 });
+
+      fadeIn("#s1-kicker", 0.12, 0.5, 18);
+      tl.fromTo("#s1-title", { opacity: 0, scale: 0.82, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: 0.85, ease: "expo.out" }, 0.24);
+      fadeIn("#s1-sub", 0.82, 0.5, 24);
+      fadeIn("#s1-pill", 1.1, 0.5, 20);
+      fadeIn("#s1-cap", 0.35, 0.4, 14);
+
+      const chips = [
+        ["#t1", 0.08, 0.9, -8], ["#t2", 0.2, 1.1, 30], ["#t3", 0.14, 0.95, 8],
+        ["#t4", 0.28, 1.15, -28], ["#t5", 0.36, 1.05, 35], ["#t6", 0.24, 1.0, -34],
+      ];
+      for (const [sel, t, dur, rot] of chips) {
+        tl.fromTo(sel, { opacity: 0, y: 70, rotation: rot * 1.6 }, { opacity: 0.62, y: 0, rotation: rot, duration: dur, ease: "expo.out" }, t);
+        tl.to(sel, { y: rot > 0 ? -16 : 16, duration: 2.4, ease: "sine.inOut" }, t + dur);
+      }
+      to("#s1-title", { scale: 1.035, duration: 3.0, ease: "none" }, 0.9);
+      to(["#s1-kicker", "#s1-sub", "#s1-pill", "#s1-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 3.42);
+
+      // ================= SCENE 2 · setup (3.7 – 8.2) =================
+      gsap.set(["#s2-h1", "#s2-h2", "#s2-boards"], { opacity: 0 });
+      gsap.set(["#s2-p1", "#s2-p2", "#s2-p3"], { opacity: 0, x: -46 });
+      gsap.set(["#s2-k1", "#s2-k2", "#s2-k3"], { scale: 1 });
+      gsap.set("#s2-board-sel", { borderColor: "#ffffff16", boxShadow: "none" });
+      gsap.set(".sel-chip", { opacity: 0, y: 10, scale: 0.8 });
+      gsap.set("#s2-cap", { opacity: 0, y: 16 });
+
+      fadeIn("#s2-h1", 3.86, 0.4, 16);
+      tl.fromTo("#s2-p1", { opacity: 0, x: -46 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.02);
+      tl.fromTo("#s2-p2", { opacity: 0, x: -46 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.22);
+      tl.fromTo("#s2-p3", { opacity: 0, x: -46 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.42);
+      tl.to("#s2-k1", { backgroundColor: "#ffcc57", color: "#01022b", duration: 0.16, yoyo: true, repeat: 1 }, 5.55);
+      tl.to("#s2-k2", { backgroundColor: "#ffcc57", color: "#01022b", duration: 0.16, yoyo: true, repeat: 1 }, 5.78);
+      tl.to("#s2-k3", { backgroundColor: "#ffcc57", color: "#01022b", duration: 0.16, yoyo: true, repeat: 1 }, 6.01);
+      fadeIn("#s2-h2", 6.45, 0.4, 16);
+      tl.fromTo("#s2-boards", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 6.58);
+      tl.to("#s2-board-sel", { backgroundColor: "#0b12f3", borderColor: "#ffcc57", duration: 0.3, ease: "power2.out" }, 7.05);
+      tl.fromTo(".sel-chip", { opacity: 0, y: 10, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(2)" }, 7.18);
+      fadeIn("#s2-cap", 3.95, 0.4, 14);
+      to(["#s2-h1", "#s2-p1", "#s2-p2", "#s2-p3", "#s2-h2", "#s2-boards", "#s2-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 7.96);
+
+      // ================= SCENE 3 · play a clue (8.2 – 12.0) =================
+      gsap.set(["#s3-head", "#s3-board"], { opacity: 0 });
+      gsap.set("#s3-card", { opacity: 0, x: 90, rotation: 2 });
+      gsap.set("#s3-ring", { opacity: 0, scale: 0.5 });
+      gsap.set("#s3-buzzed", { opacity: 0, y: 18 });
+      gsap.set("#s3-keys .k", { backgroundColor: "#01022b", color: "#ffcc57", scale: 1 });
+      gsap.set("#s3-band", { scaleY: 0.2, opacity: 0, transformOrigin: "50% 100%" });
+      gsap.set("#s3-picked", { borderColor: "#ffcc57" });
+      gsap.set("#s3-cap", { opacity: 0, y: 16 });
+
+      fadeIn("#s3-head", 8.28, 0.4, 16);
+      tl.fromTo("#s3-board", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.55, ease: "expo.out" }, 8.34);
+      tl.fromTo("#s3-ring", { opacity: 0.95, scale: 0.4 }, { opacity: 0, scale: 1.9, duration: 0.6, ease: "power2.out" }, 8.74);
+      tl.fromTo("#s3-ring", { opacity: 0.85, scale: 0.4 }, { opacity: 0, scale: 1.9, duration: 0.55, ease: "power2.out" }, 9.02);
+      tl.to("#s3-picked", { boxShadow: "0 0 0 5px #ffcc5799, 0 0 60px #ffcc57cc", duration: 0.25, yoyo: true, repeat: 1 }, 9.0);
+      tl.fromTo("#s3-card", { opacity: 0, x: 90, rotation: 2 }, { opacity: 1, x: 0, rotation: 0, duration: 0.6, ease: "expo.out" }, 9.16);
+      tl.fromTo("#s3-band", { scaleY: 0.2, opacity: 0, transformOrigin: "50% 100%" }, { scaleY: 1, opacity: 1, duration: 0.42, ease: "back.out(1.8)" }, 10.16);
+      set("#s3-ka", { backgroundColor: "#ffffff", color: "#01022b" }, 10.52);
+      tl.to("#s3-ka", { scale: 1.22, duration: 0.16, yoyo: true, repeat: 1, ease: "power2.out" }, 10.52);
+      tl.fromTo("#s3-buzzed", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 10.66);
+      fadeIn("#s3-cap", 8.45, 0.4, 14);
+      to(["#s3-head", "#s3-board", "#s3-card", "#s3-buzzed", "#s3-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 11.76);
+
+      // ================= SCENE 4 · scoring (12.0 – 16.8) =================
+      gsap.set(["#s4-head", "#s4-cap"], { opacity: 0 });
+      gsap.set(".sc-card", { opacity: 0, y: 44 });
+      gsap.set("#s4-s1-new", { opacity: 0 }); gsap.set("#s4-s2-new", { opacity: 0 });
+      gsap.set(["#s4-d1", "#s4-d2"], { opacity: 0, scale: 0.7 });
+      gsap.set(["#s4-st1", "#s4-st2", "#s4-st3"], { opacity: 0 });
+      gsap.set(["#s4-h1", "#s4-h2", "#s4-h3"], { opacity: 1 });
+      gsap.set("#s4-arrow", { opacity: 0 });
+      gsap.set("#s4-c1", { borderColor: "#ffffff22", boxShadow: "0 24px 50px #0008" });
+      gsap.set("#s4-c2", { borderColor: "#ffffff22", boxShadow: "0 24px 50px #0008" });
+      gsap.set("#s4-c3", { borderColor: "#ffffff22", boxShadow: "0 24px 50px #0008" });
+      gsap.set("#s4-k3", { backgroundColor: "#ffffff12", color: "#fff" });
+
+      gsap.set("#s4-lock2", { opacity: 0, scale: 0.8 });
+      gsap.set("#s4-steal3", { opacity: 0, scale: 0.8 });
+      gsap.set("#s4-arrow", { opacity: 0, x: -20 });
+
+      fadeIn("#s4-head", 12.1, 0.4, 16);
+      tl.fromTo("#s4-c1", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.2);
+      tl.fromTo("#s4-c2", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.32);
+      tl.fromTo("#s4-c3", { opacity: 0, y: 44 }, { opacity: 1, y: 0, duration: 0.5, ease: "expo.out" }, 12.44);
+      fadeIn("#s4-cap", 12.25, 0.4, 14);
+
+      // correct on player 1
+      tl.to("#s4-c1", { borderColor: "#4ade80", boxShadow: "0 0 0 3px #4ade8055, 0 24px 60px #14532d99", duration: 0.3, ease: "power2.out" }, 12.62);
+      to("#s4-h1", { opacity: 0, duration: 0.2 }, 12.62);
+      to("#s4-st1", { opacity: 1, duration: 0.25 }, 12.66);
+      tl.fromTo("#s4-d1", { opacity: 0, scale: 0.7, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, 12.8);
+      to("#s4-s1-old", { opacity: 0, y: -22, duration: 0.24, ease: "power2.in" }, 13.08);
+      tl.fromTo("#s4-s1-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 13.24);
+
+      // wrong on player 2
+      tl.to("#s4-c2", { borderColor: "#f87171", boxShadow: "0 0 0 3px #f8717155, 0 24px 60px #7f1d1d99", duration: 0.3, ease: "power2.out" }, 13.86);
+      to("#s4-h2", { opacity: 0, duration: 0.2 }, 13.86);
+      to("#s4-st2", { opacity: 1, duration: 0.25 }, 13.9);
+      tl.fromTo("#s4-d2", { opacity: 0, scale: 0.7, y: 10 }, { opacity: 1, scale: 1, y: 0, duration: 0.4, ease: "back.out(2)" }, 14.0);
+      to("#s4-s2-old", { opacity: 0, y: -22, duration: 0.24, ease: "power2.in" }, 14.28);
+      tl.fromTo("#s4-s2-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.2)" }, 14.44);
+      tl.to("#s4-c2", { opacity: 0.62, duration: 0.4 }, 14.9);
+      tl.fromTo("#s4-lock2", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.32, ease: "back.out(2)" }, 14.96);
+
+      // steal open on player 3
+      tl.to("#s4-c3", { borderColor: "#ffcc57", boxShadow: "0 0 0 3px #ffcc5766, 0 24px 60px #ffcc5744", duration: 0.3, ease: "power2.out" }, 15.16);
+      to("#s4-h3", { opacity: 0, duration: 0.2 }, 15.16);
+      tl.fromTo("#s4-steal3", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(2)" }, 15.2);
+      set("#s4-k3", { backgroundColor: "#ffcc57", color: "#01022b" }, 15.2);
+      tl.to("#s4-k3", { scale: 1.18, duration: 0.16, yoyo: true, repeat: 1 }, 15.2);
+      tl.fromTo("#s4-arrow", { opacity: 0, x: -20 }, { opacity: 0.95, x: 0, duration: 0.4, ease: "expo.out" }, 15.26);
+      to(["#s4-head", "#s4-c1", "#s4-c2", "#s4-c3", "#s4-arrow", "#s4-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 16.56);
+
+      // ================= SCENE 5 · daily double (16.8 – 22.05) =================
+      gsap.set(["#s5-head", "#s5-wager"], { opacity: 0 });
+      gsap.set("#s5-rays", { rotation: 0 });
+      gsap.set("#s5-clue", { opacity: 0, x: 120, rotation: 1.6 });
+      gsap.set("#s5-answer", { opacity: 0, scale: 0.85 });
+      gsap.set("#s5-lock", { scale: 1 });
+      gsap.set("#s5-input", { scale: 1 });
+      gsap.set("#s5-cap", { opacity: 0, y: 16 });
+
+      fadeIn("#s5-head", 16.9, 0.45, 22);
+      tl.to("#s5-rays", { rotation: 26, duration: 5.3, ease: "none" }, 16.8);
+      tl.fromTo("#s5-wager", { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 0.55, ease: "expo.out" }, 17.05);
+      fadeIn("#s5-cap", 17.05, 0.4, 14);
+      // wager picks up
+      tl.fromTo("#s5-input", { scale: 0.94 }, { scale: 1.02, duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" }, 17.7);
+      tl.to("#s5-quick .qbtn.max", { backgroundColor: "#ffcc57", color: "#01022b", duration: 0.2, yoyo: true, repeat: 1 }, 18.25);
+      // lock wager
+      tl.to("#s5-lock", { scale: 0.92, duration: 0.12, ease: "power2.in" }, 19.05);
+      tl.to("#s5-lock", { scale: 1, backgroundColor: "#ffffff", duration: 0.18, ease: "back.out(2)" }, 19.18);
+      to("#s5-wager", { opacity: 0, x: -90, duration: 0.3, ease: "power2.in" }, 19.32);
+      tl.fromTo("#s5-clue", { opacity: 0, x: 120, rotation: 1.6 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "expo.out" }, 19.42);
+      tl.fromTo("#s5-answer", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.38, ease: "back.out(2)" }, 20.5);
+      tl.to("#s5-clue", { boxShadow: "0 0 0 4px #ffcc5777, 0 34px 90px #ffcc5766", duration: 0.4, yoyo: true, repeat: 1 }, 20.5);
+      to(["#s5-head", "#s5-clue", "#s5-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 21.81);
+
+      // ================= SCENE 6 · final jeopardy (22.05 – 27.45) =================
+      gsap.set(["#s6-head", "#s6-left", "#s6-lock", "#s6-clue"], { opacity: 0 });
+      gsap.set("#s6-left", { x: 0 });
+      gsap.set("#s6-w1", { opacity: 0, scale: 0.8 });
+      gsap.set("#s6-w2", { opacity: 0, scale: 0.8 });
+      gsap.set("#s6-w3", { opacity: 0, scale: 0.8 });
+      gsap.set("#s6-sc1-new", { opacity: 0 }); gsap.set("#s6-sc2-new", { opacity: 0 }); gsap.set("#s6-sc3-new", { opacity: 0 });
+      gsap.set(["#s6-m1", "#s6-m2", "#s6-m3"], { opacity: 0, scale: 0.75 });
+      gsap.set(["#s6-r1", "#s6-r2", "#s6-r3"], { borderColor: "#ffffff1e" });
+      gsap.set("#s6-answer", { opacity: 0, scale: 0.86 });
+      gsap.set("#s6-lock", { scale: 1 });
+      gsap.set("#s6-cap", { opacity: 0, y: 16 });
+
+      fadeIn("#s6-head", 22.14, 0.4, 16);
+      tl.fromTo("#s6-left", { opacity: 0, x: -40 }, { opacity: 1, x: 0, duration: 0.5, ease: "expo.out" }, 22.2);
+      fadeIn("#s6-cap", 22.3, 0.4, 14);
+      // wagers lock in
+      tl.fromTo("#s6-w1", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 22.46);
+      tl.fromTo("#s6-w2", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 22.7);
+      tl.fromTo("#s6-w3", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 22.94);
+      fadeIn("#s6-lock", 23.1, 0.35, 12);
+      // lock wagers & reveal clue
+      tl.to("#s6-lock", { scale: 0.94, duration: 0.12 }, 23.36);
+      tl.to("#s6-lock", { scale: 1, backgroundColor: "#ffffff", duration: 0.2, ease: "back.out(2)" }, 23.48);
+      tl.to("#s6-lock", { opacity: 0, y: 18, duration: 0.25, ease: "power1.in" }, 23.66);
+      tl.fromTo("#s6-clue", { opacity: 0, x: 70, rotation: 1.4 }, { opacity: 1, x: 0, rotation: 0, duration: 0.55, ease: "expo.out" }, 23.62);
+      tl.fromTo("#s6-answer", { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.36, ease: "back.out(2)" }, 24.34);
+      // mark players
+      tl.to("#s6-r1", { borderColor: "#4ade8077", duration: 0.25 }, 24.56);
+      tl.fromTo("#s6-m1", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 24.6);
+      to("#s6-sc1-old", { opacity: 0, duration: 0.2 }, 24.66);
+      tl.fromTo("#s6-sc1-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 24.76);
+
+      tl.to("#s6-r2", { borderColor: "#f8717166", duration: 0.25 }, 25.02);
+      tl.fromTo("#s6-m2", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.06);
+      to("#s6-sc2-old", { opacity: 0, duration: 0.2 }, 25.12);
+      tl.fromTo("#s6-sc2-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.22);
+
+      tl.to("#s6-r3", { borderColor: "#4ade8077", duration: 0.25 }, 25.48);
+      tl.fromTo("#s6-m3", { opacity: 0, scale: 0.75 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.52);
+      to("#s6-sc3-old", { opacity: 0, duration: 0.2 }, 25.58);
+      tl.fromTo("#s6-sc3-new", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 25.68);
+      to(["#s6-head", "#s6-left", "#s6-clue", "#s6-cap"], { opacity: 0, duration: 0.22, ease: "power1.in" }, 27.22);
+
+      // ================= SCENE 7 · end card (27.45 – 30.0) =================
+      gsap.set(["#s7-crown", "#s7-eye", "#s7-title", "#s7-win", "#s7-url", "#s7-cap"], { opacity: 0 });
+      fadeIn("#s7-crown", 27.52, 0.45, -40);
+      fadeIn("#s7-eye", 27.68, 0.35, 14);
+      tl.fromTo("#s7-title", { opacity: 0, scale: 0.84, y: 26 }, { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: "expo.out" }, 27.8);
+      fadeIn("#s7-win", 27.96, 0.4, 18);
+      fadeIn("#s7-url", 28.08, 0.4, 16);
+      fadeIn("#s7-cap", 27.75, 0.4, 14);
+      tl.to("#s7-crown", { y: -8, duration: 1.8, ease: "sine.inOut" }, 28.0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
