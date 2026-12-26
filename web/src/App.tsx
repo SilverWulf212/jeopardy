@@ -465,7 +465,7 @@ export default function App() {
               </div>
             </div>
             {showAdjust && (
-              <p className="text-white/75 text-xs -mt-1">Score correction: tap −$100 / +$100 on any player card. Changes are announced and shown as a flash.</p>
+              <p className="text-white/75 text-xs -mt-1">Score correction: enter an exact score, or tap −$100 / +$100. Changes are announced and shown as a flash.</p>
             )}
             <div className="board-scroll flex-1 min-h-0">
               <Board

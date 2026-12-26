@@ -1,5 +1,5 @@
--- Marvel Universe game set. One-shot seed: 15 marvel-tagged categories (13 wired
--- into the "Marvel Universe" board, 2 spares for the builder pool), 61 reviewed clues.
+-- Marvel Universe game set. One-shot seed: 13 marvel-tagged categories (all wired
+-- into the "Marvel Universe" board), 61 reviewed clues.
 -- All facts verified by tribunal pass + showrunner dedup (no repeated answers in-set).
 -- Canon only: comics Earth-616, MCU through 2024, Marvel Rivals launch era.
 
@@ -10,8 +10,6 @@ INSERT INTO categories (title, description, tags) VALUES
   ('VILLAINS','Famous foes of Marvel heroes','{marvel}'),
   ('SPIDEY''S WORLD','Peter Parker, friends, foes, and origin','{marvel}'),
   ('MARVEL RIVALS ROSTER','Launch-era playable heroes of Marvel Rivals','{marvel,rivals}'),
-  ('GADGETS & ARTIFACTS','Iconic weapons, devices, and relics (builder pool spare)','{marvel}'),
-  ('NEW YORK, MARVEL''S CITY','Places and headquarters of Marvel New York (builder pool spare)','{marvel}'),
   ('COSMIC MARVEL','Gods, titans, and guardians from beyond the stars','{marvel}'),
   ('X-MEN','Mutants, mansion, and coexistence','{marvel}'),
   ('AVENGERS ON SCREEN','Earth''s Mightiest Heroes in the MCU through 2024','{marvel}'),
@@ -24,8 +22,8 @@ ON CONFLICT (title) DO NOTHING;
 -- Clear old clues for this set's categories so re-seeds are idempotent
 DELETE FROM clues WHERE category_id IN (SELECT id FROM categories WHERE title IN (
   'HEROES & ALTER EGOS', 'MCU PHASE ONE', 'TEAMS & GROUPS', 'VILLAINS',
-  'SPIDEY''S WORLD', 'MARVEL RIVALS ROSTER', 'GADGETS & ARTIFACTS',
-  'NEW YORK, MARVEL''S CITY', 'COSMIC MARVEL', 'X-MEN', 'AVENGERS ON SCREEN',
+  'SPIDEY''S WORLD', 'MARVEL RIVALS ROSTER', 'COSMIC MARVEL',
+  'X-MEN', 'AVENGERS ON SCREEN',
   'STREET-LEVEL HEROES', 'MAGIC & THE MYSTIC', 'RIVALS: ROLES & BATTLEGROUNDS',
   'MARVEL FIRSTS'
 ));
@@ -72,21 +70,6 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='MARVEL RIVALS ROSTER'),'jeopardy',600,'This K-pop star turned ice-powered hero from Seoul heals allies as a Strategist','Who is Luna Snow?',false),
 ((SELECT id FROM categories WHERE title='MARVEL RIVALS ROSTER'),'jeopardy',800,'This Asgardian goddess of death snipes enemies as a Duelist in Marvel Rivals','Who is Hela?',false),
 ((SELECT id FROM categories WHERE title='MARVEL RIVALS ROSTER'),'jeopardy',1000,'This teenage pilot from Tokyo bonds with the SP//dr mech to tank as a Vanguard','Who is Peni Parker?',false);
-
--- spares for the builder pool
-INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',200,'Captain America carries this nearly unbreakable disc-shaped weapon made of vibranium','What is Captain America''s shield?',false),
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',400,'Only the worthy can lift Thor''s hammer by this name','What is Mjolnir?',false),
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',600,'This glowing chest device powers Iron Man''s suit and keeps Tony Stark alive','What is the Arc Reactor?',false),
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',800,'Thanos snapped his fingers wearing this golden armored glove powered by six gems','What is the Infinity Gauntlet?',false),
-((SELECT id FROM categories WHERE title='GADGETS & ARTIFACTS'),'jeopardy',1000,'Doctor Strange wears this relic that holds the Time Stone in the MCU','What is the Eye of Agamotto?',false);
-
-INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
-((SELECT id FROM categories WHERE title='NEW YORK, MARVEL''S CITY'),'jeopardy',200,'Spider-Man grew up in Forest Hills in this New York City borough','What is Queens?',false),
-((SELECT id FROM categories WHERE title='NEW YORK, MARVEL''S CITY'),'jeopardy',400,'Peter Parker works as a photographer for this New York newspaper','What is the Daily Bugle?',false),
-((SELECT id FROM categories WHERE title='NEW YORK, MARVEL''S CITY'),'jeopardy',600,'Daredevil patrols this Manhattan neighborhood known for its kitchens','What is Hell''s Kitchen?',false),
-((SELECT id FROM categories WHERE title='NEW YORK, MARVEL''S CITY'),'jeopardy',800,'Doctor Strange''s Greenwich Village townhouse headquarters is known by this alliterative name','What is the Sanctum Sanctorum?',false),
-((SELECT id FROM categories WHERE title='NEW YORK, MARVEL''S CITY'),'jeopardy',1000,'The Fantastic Four''s Manhattan skyscraper headquarters by this Baxter name','What is the Baxter Building?',false);
 
 -- ===== DOUBLE JEOPARDY =====
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES

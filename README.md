@@ -75,7 +75,7 @@ Root scripts also exist: `bun run dev` (starts both), `bun run dev:api`, `bun ru
 ## Tests
 
 ```bash
-# Unit tests (vitest) — 94 tests: judge 60, hostLines 17, game 13, host key 4
+# Unit tests (vitest) — 97 tests: judge 60, hostLines 17, game 13, host key 4, clue sources 3
 cd web && npm test -- run
 
 # Playwright e2e (start the app with ADMIN_TOKEN=test-admin, or use the live/new build)

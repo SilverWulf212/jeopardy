@@ -38,7 +38,7 @@ INSERT INTO clues (category_id, round, value, question, answer, daily_double) VA
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',400,'This astromech carried Death Star plans, served Luke, later held the map to Luke','Who is R2-D2?',false),
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',600,'Orange and white rolling droid carrying part of the map to Luke Skywalker','Who is BB-8?',false),
 ((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',800,'Reprogrammed assassin droid who protects Grogu and says I have spoken','Who is IG-11?',false),
-((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',1000,'Separatist infantry robots known for saying Roger Roger','What is a B1 battle droid?',false);
+((SELECT id FROM categories WHERE title='DROIDS'),'jeopardy',1000,'Separatist infantry robots mass-produced for the Clone Wars','What is a B1 battle droid?',false);
 
 INSERT INTO clues (category_id, round, value, question, answer, daily_double) VALUES
 ((SELECT id FROM categories WHERE title='THE ORIGINAL TRILOGY'),'jeopardy',200,'The 1977 film opening crawl gives it this Episode IV subtitle','What is A New Hope?',false),
