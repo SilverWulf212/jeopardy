@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { clueSource } from "./clueSources";
 import questions from "../data/clueQuestions.json";
+import sourceData from "../data/clueSources.json";
 
 describe("clueSources", () => {
   const list = questions as string[];
 
-  it("covers every playable clue with a Wikipedia citation", () => {
+  it("covers every playable clue with a Wikipedia citation and nothing stale", () => {
     expect(list.length).toBeGreaterThan(700);
     const missing = list.filter((q) => !clueSource(q));
     expect(missing).toEqual([]);
+    expect(Object.keys(sourceData as Record<string, unknown>).length).toBe(list.length);
   });
 
   it("returns a valid https Wikipedia url and title for every clue", () => {
